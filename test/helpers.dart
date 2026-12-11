@@ -36,7 +36,12 @@ Future<TestApp> pumpApp(
   tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues(prefs);
+  // A running animation clock never lets pumpAndSettle finish, so UI tests
+  // render the still themed frame unless a test turns animation back on.
+  SharedPreferences.setMockInitialValues({
+    'event_anim_enabled': false,
+    ...prefs,
+  });
   await initializeDateFormatting('vi');
   final sp = await SharedPreferences.getInstance();
   final db = AppDatabase(NativeDatabase.memory());

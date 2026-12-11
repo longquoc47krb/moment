@@ -14,6 +14,7 @@ import '../../core/widgets/states.dart';
 import '../../data/providers.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/lunar/lunar_calendar.dart';
+import '../../core/event_theme/event_background.dart';
 import 'countdown_card.dart';
 
 class CountdownDetailPage extends ConsumerWidget {
@@ -140,6 +141,8 @@ class _Body extends ConsumerWidget {
             CountdownBackground(
               countdown: c,
               radius: 32,
+              now: now,
+              scrim: BackgroundScrim.center,
               child: SafeArea(
                 bottom: false,
                 child: Padding(

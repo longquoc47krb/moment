@@ -1,6 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/clock.dart';
+import '../../core/event_theme/event_background.dart';
+import '../../core/event_theme/event_theme_providers.dart';
+import '../../domain/event_theme/event_theme.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/moment_tokens.dart';
@@ -10,23 +16,45 @@ import '../../core/widgets/countdown_display.dart';
 import '../../domain/entities/entities.dart';
 
 /// Event background: user image (with a scrim for legibility) or gradient.
-class CountdownBackground extends StatelessWidget {
+class CountdownBackground extends ConsumerWidget {
   const CountdownBackground({
     super.key,
     required this.countdown,
     required this.child,
     this.radius = MomentDims.cardRadius,
+    this.now,
+    this.scrim = BackgroundScrim.side,
   });
 
   final Countdown countdown;
   final Widget child;
   final double radius;
 
+  /// Drives the phase-based intensity; defaults to the app clock.
+  final DateTime? now;
+  final BackgroundScrim scrim;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final path = countdown.imagePath;
     final file = path == null ? null : File(path);
     final hasImage = file != null && file.existsSync();
+
+    final enabled = ref.watch(animationsEnabledProvider);
+    final theme = themeForCountdown(countdown, ref.watch(defaultThemeProvider));
+    final profile = MotionProfile.resolve(
+      enabled: enabled,
+      level: ref.watch(motionLevelProvider),
+      reduceMotion: MediaQuery.disableAnimationsOf(context),
+      powerSave: ref.watch(powerSaveProvider),
+    );
+    final phase = phaseFor(
+      countdown.targetAt,
+      now ?? ref.watch(clockProvider)(),
+    );
+    // Turning animation off keeps the themed look, just still; a theme of
+    // "none" removes it entirely.
+    final themed = theme != null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Stack(
@@ -35,6 +63,8 @@ class CountdownBackground extends StatelessWidget {
           Positioned.fill(
             child: hasImage
                 ? Image.file(file, fit: BoxFit.cover)
+                : themed
+                ? const SizedBox.shrink()
                 : DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: gradientAt(countdown.gradientIndex),
@@ -54,6 +84,16 @@ class CountdownBackground extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+            ),
+          if (themed)
+            Positioned.fill(
+              child: EventBackground(
+                theme: theme,
+                phase: phase,
+                profile: profile,
+                drawBase: !hasImage,
+                scrim: hasImage ? BackgroundScrim.none : scrim,
               ),
             ),
           child,
@@ -94,6 +134,7 @@ class CountdownCard extends StatelessWidget {
         onTap: onTap,
         child: CountdownBackground(
           countdown: c,
+          now: now,
           child: Padding(
             padding: EdgeInsets.all(hero ? MomentDims.lg : MomentDims.md),
             child: ConstrainedBox(

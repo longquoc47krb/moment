@@ -5,6 +5,8 @@ import 'background_clock.dart';
 import 'sprite_cache.dart';
 import 'theme_painter.dart';
 
+enum BackgroundScrim { none, side, center }
+
 /// The animated background of a countdown: fills its parent, draws [theme]
 /// for [phase], and fades when the theme changes.
 ///
@@ -17,7 +19,8 @@ class EventBackground extends StatefulWidget {
     required this.phase,
     required this.profile,
     this.child,
-    this.scrim = true,
+    this.scrim = BackgroundScrim.side,
+    this.drawBase = true,
     this.radius = BorderRadius.zero,
   });
 
@@ -26,7 +29,10 @@ class EventBackground extends StatefulWidget {
   final CountdownPhase phase;
   final MotionProfile profile;
   final Widget? child;
-  final bool scrim;
+  final BackgroundScrim scrim;
+
+  /// false → transparent base so a photo behind shows through.
+  final bool drawBase;
   final BorderRadius radius;
 
   @override
@@ -101,7 +107,7 @@ class _EventBackgroundState extends State<EventBackground> {
     } else {
       final animated = widget.profile.animate && _tickerEnabled;
       final key = ValueKey(
-        '${theme.id}|$dark|${theme.light.first}|${theme.sprites.toList()..sort()}'
+        '${theme.id}|$dark|${widget.drawBase}|${theme.light.first}|${theme.sprites.toList()..sort()}'
         '|${theme.scenes.map((e) => e.name).toList()..sort()}',
       );
       layer = RepaintBoundary(
@@ -113,13 +119,14 @@ class _EventBackgroundState extends State<EventBackground> {
             phase: widget.phase,
             density: widget.profile.density,
             dark: dark,
+            drawBase: widget.drawBase,
+            spritesReady: _ready,
             clock: animated ? _clock : null,
           ),
           isComplex: true,
           willChange: animated,
         ),
       );
-      if (!_ready) layer = SizedBox.expand(key: key);
     }
     return ClipRRect(
       borderRadius: widget.radius,
@@ -132,8 +139,8 @@ class _EventBackgroundState extends State<EventBackground> {
               child: layer,
             ),
           ),
-          if (theme != null && widget.scrim)
-            const Positioned.fill(child: _Scrim()),
+          if (theme != null && widget.scrim != BackgroundScrim.none)
+            Positioned.fill(child: _Scrim(widget.scrim)),
           if (widget.child != null) widget.child!,
         ],
       ),
@@ -141,20 +148,27 @@ class _EventBackgroundState extends State<EventBackground> {
   }
 }
 
-/// Darkens the text side so titles and counts keep contrast on bright themes.
+/// Darkens where the text sits so titles and counts keep contrast on bright
+/// themes: the left for cards, the middle for the centred detail header.
 class _Scrim extends StatelessWidget {
-  const _Scrim();
+  const _Scrim(this.style);
+  final BackgroundScrim style;
 
   @override
-  Widget build(BuildContext context) => const IgnorePointer(
+  Widget build(BuildContext context) => IgnorePointer(
     child: DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [Color(0x59000000), Color(0x00000000)],
-          stops: [0.0, 0.8],
-        ),
+        gradient: style == BackgroundScrim.center
+            ? const RadialGradient(
+                radius: 0.9,
+                colors: [Color(0x47000000), Color(0x00000000)],
+              )
+            : const LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [Color(0x59000000), Color(0x00000000)],
+                stops: [0.0, 0.8],
+              ),
       ),
     ),
   );

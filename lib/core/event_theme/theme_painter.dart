@@ -57,6 +57,8 @@ class ThemePainter extends CustomPainter {
     required this.phase,
     required this.density,
     required this.dark,
+    this.drawBase = true,
+    this.spritesReady = true,
     this.clock,
     this.stillSeconds = 7.3,
   }) : super(repaint: clock) {
@@ -83,6 +85,12 @@ class ThemePainter extends CustomPainter {
   final CountdownPhase phase;
   final double density;
   final bool dark;
+
+  /// false → leave the gradient out (a user photo sits underneath).
+  final bool drawBase;
+
+  /// Flips when sprites finish decoding so the first frame repaints.
+  final bool spritesReady;
   final BackgroundClock? clock;
   final double stillSeconds;
 
@@ -99,6 +107,8 @@ class ThemePainter extends CustomPainter {
       old.phase != phase ||
       old.density != density ||
       old.dark != dark ||
+      old.drawBase != drawBase ||
+      old.spritesReady != spritesReady ||
       old.clock != clock;
 
   @override
@@ -108,7 +118,7 @@ class ThemePainter extends CustomPainter {
     final short = math.min(size.width, size.height);
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    _gradient(canvas, size, t);
+    if (drawBase) _gradient(canvas, size, t);
     _ambient(canvas, size, t);
     for (final s in theme.scenes) {
       switch (s) {
