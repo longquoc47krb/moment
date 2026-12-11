@@ -1,0 +1,113 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:moment/core/clock.dart';
+import 'package:moment/core/widgets/emoji.dart';
+import 'package:moment/core/notifications/notification_service.dart';
+import 'package:moment/core/notifications/notification_sync.dart';
+import 'package:moment/domain/notifications/notification_planner.dart';
+import 'package:moment/core/settings/settings_providers.dart';
+import 'package:moment/core/ticker.dart';
+import 'package:moment/core/widgets_sync/widget_sync.dart';
+import 'package:moment/data/db/app_database.dart';
+import 'package:moment/data/providers.dart';
+import 'package:moment/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Friday 11 Dec 2026, 09:00 — the fixed "now" used across UI tests.
+final testNow = DateTime(2026, 12, 11, 9);
+
+class TestApp {
+  TestApp(this.container, this.db);
+  final ProviderContainer container;
+  final AppDatabase db;
+}
+
+/// Boots the real app with an in-memory database, fixed clock and no timers.
+Future<TestApp> pumpApp(
+  WidgetTester tester, {
+  Map<String, Object> prefs = const {'onboarding_done': true},
+  Size size = const Size(1080, 2400),
+  double dpr = 2.75,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = dpr;
+  addTearDown(tester.view.reset);
+
+  SharedPreferences.setMockInitialValues(prefs);
+  await initializeDateFormatting('vi');
+  final sp = await SharedPreferences.getInstance();
+  final db = AppDatabase(NativeDatabase.memory());
+
+  final container = ProviderContainer(
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(sp),
+      notificationPlatformProvider.overrideWithValue(
+        FakeNotificationPlatform(),
+      ),
+      widgetSinkProvider.overrideWithValue(FakeWidgetSink()),
+      databaseProvider.overrideWithValue(db),
+      clockProvider.overrideWithValue(() => testNow),
+      minuteTickProvider.overrideWith((ref) => Stream.value(testNow)),
+      secondTickProvider.overrideWith((ref) => Stream.value(testNow)),
+    ],
+  );
+  addTearDown(() async {
+    container.dispose();
+    await db.close();
+  });
+
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const MomentApp()),
+  );
+  // Emoji PNGs decode asynchronously; load them so frames/goldens show them.
+  await tester.runAsync(() async {
+    final context = tester.element(find.byType(MaterialApp));
+    for (final e in Emoji.values) {
+      await precacheImage(AssetImage(e.asset), context);
+    }
+  });
+  return TestApp(container, db);
+}
+
+/// Waits for splash navigation and database streams to settle.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pumpAndSettle(const Duration(seconds: 2));
+}
+
+/// Records what would have been scheduled; no platform channels in tests.
+class FakeNotificationPlatform implements NotificationPlatform {
+  List<PlannedNotification> plan = const [];
+  int syncs = 0;
+
+  @override
+  Future<void> replaceAll(List<PlannedNotification> p) async {
+    plan = p;
+    syncs++;
+  }
+
+  @override
+  Future<NotificationPermissions> permissions() async =>
+      const NotificationPermissions(notifications: true, exactAlarms: true);
+  @override
+  Future<void> requestNotificationPermission() async {}
+  @override
+  Future<void> requestExactAlarmPermission() async {}
+  @override
+  Future<int> pendingCount() async => plan.length;
+  @override
+  Future<void> showTest() async {}
+}
+
+class FakeWidgetSink implements WidgetSink {
+  Map<String, Object?>? last;
+  int publishes = 0;
+
+  @override
+  Future<void> publish(Map<String, Object?> snapshot) async {
+    last = snapshot;
+    publishes++;
+  }
+}

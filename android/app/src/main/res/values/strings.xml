@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_desc_countdown">Đếm ngược tới sự kiện của bạn</string>
+    <string name="w_desc_todo">Công việc cần làm</string>
+    <string name="w_desc_reminder">Cuộc hẹn kế tiếp</string>
+    <string name="w_desc_all">Đếm ngược, công việc và nhắc hẹn</string>
+    <string name="w_desc_quick">Thêm nhanh công việc, nhắc hẹn, đếm ngược</string>
+    <string name="w_desc_lunar">Lịch âm dương Việt Nam</string>
+</resources>

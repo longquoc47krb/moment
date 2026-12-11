@@ -1,0 +1,330 @@
+package com.moment.moment
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.widget.RemoteViews
+import java.time.LocalDate
+
+/** Base class: render from the shared snapshot for every placed instance. */
+abstract class MomentWidget : AppWidgetProvider() {
+    abstract fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews
+
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+        val snap = Snapshot.load(ctx)
+        for (id in ids) {
+            val views = try {
+                build(ctx, id, snap)
+            } catch (e: Exception) {
+                RemoteViews(ctx.packageName, R.layout.w_quick_add)
+            }
+            mgr.updateAppWidget(id, views)
+        }
+    }
+
+    override fun onDeleted(ctx: Context, ids: IntArray) {
+        WidgetConfig.clear(ctx, ids)
+    }
+}
+
+private fun color(ctx: Context, res: Int) = ctx.getColor(res)
+
+private fun RemoteViews.openOnTap(ctx: Context, id: Int, uri: String) =
+    setOnClickPendingIntent(id, Links.open(ctx, uri))
+
+private fun addTaskRows(ctx: Context, parent: RemoteViews, listId: Int, tasks: List<TaskItem>) {
+    parent.removeAllViews(listId)
+    for (t in tasks) {
+        val row = RemoteViews(ctx.packageName, R.layout.w_task_row)
+        row.setTextViewText(R.id.row_title, t.title)
+        row.setTextViewText(R.id.row_due, dueLabel(t))
+        row.setOnClickPendingIntent(R.id.check, Links.complete(ctx, "task", t.id))
+        row.setOnClickPendingIntent(R.id.row, Links.open(ctx, "moment://task/${t.id}"))
+        parent.addView(listId, row)
+    }
+}
+
+// ---------------------------------------------------------------- countdown
+
+abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_countdown)
+        val list = snap?.upcomingCountdowns().orEmpty()
+        val chosen = WidgetConfig.countdownFor(ctx, widgetId)
+        val item = list.firstOrNull { it.id == chosen } ?: list.firstOrNull()
+        if (item == null) {
+            v.setTextViewText(R.id.title, if (snap == null) "Mở Moment để bắt đầu" else "Chưa có đếm ngược")
+            v.setTextViewText(R.id.number, "+")
+            v.setTextViewText(R.id.unit, "")
+            v.setTextViewText(R.id.date, "Chạm để tạo")
+            v.openOnTap(ctx, R.id.root, "moment://new/countdown")
+            return v
+        }
+        val days = daysUntil(item.targetMs)
+        v.setTextViewText(R.id.title, item.title)
+        v.setTextViewText(R.id.number, if (days == 0L) "Hôm nay" else days.toString())
+        v.setTextViewText(R.id.unit, if (days == 0L) "" else "ngày")
+        v.setTextViewText(R.id.date, if (wide) fmtDate(item.targetMs) else "")
+        v.openOnTap(ctx, R.id.root, "moment://countdown/${item.id}")
+        return v
+    }
+}
+
+class CountdownSmallWidget : CountdownWidget(false)
+class CountdownWideWidget : CountdownWidget(true)
+
+// --------------------------------------------------------------------- todo
+
+class TodoSmallWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_todo_small)
+        val open = snap?.openTasks().orEmpty()
+        val next = open.firstOrNull()
+        v.setTextViewText(R.id.count, (snap?.pending ?: 0).toString())
+        v.setTextViewText(R.id.count_label, "chưa xong")
+        v.openOnTap(ctx, R.id.root, if (next != null) "moment://task/${next.id}" else "moment://new/task")
+        if (next == null) {
+            v.setTextViewText(R.id.next, if (snap == null) "Mở Moment để bắt đầu" else "Không có việc nào")
+            v.setViewVisibility(R.id.complete, android.view.View.GONE)
+        } else {
+            v.setTextViewText(R.id.next, next.title)
+            v.setViewVisibility(R.id.complete, android.view.View.VISIBLE)
+            v.setOnClickPendingIntent(R.id.complete, Links.complete(ctx, "task", next.id))
+        }
+        return v
+    }
+}
+
+class TodoLargeWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_todo_large)
+        val open = snap?.todayOpen().orEmpty()
+        val done = snap?.todayDoneCount() ?: 0
+        val total = open.size + done
+        v.setTextViewText(R.id.progress_text, "$done/$total")
+        v.setProgressBar(R.id.progress, 100, if (total == 0) 0 else done * 100 / total, false)
+        v.openOnTap(ctx, R.id.header, "moment://new/task")
+        addTaskRows(ctx, v, R.id.list, open.take(6))
+        if (open.isEmpty()) {
+            v.setViewVisibility(R.id.empty, android.view.View.VISIBLE)
+            v.setTextViewText(
+                R.id.empty,
+                if (snap == null) "Mở Moment để bắt đầu"
+                else if (done > 0) "Đã hoàn thành hết việc hôm nay" else "Không có việc hôm nay",
+            )
+        } else {
+            v.setViewVisibility(R.id.empty, android.view.View.GONE)
+        }
+        return v
+    }
+}
+
+// ----------------------------------------------------------------- reminder
+
+class ReminderWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_reminder)
+        val r = snap?.nextReminder()
+        if (r == null) {
+            v.setTextViewText(R.id.title, if (snap == null) "Mở Moment để bắt đầu" else "Không có cuộc hẹn sắp tới")
+            v.setTextViewText(R.id.time, "Chạm để tạo nhắc hẹn")
+            v.setTextViewText(R.id.location, "")
+            v.openOnTap(ctx, R.id.root, "moment://new/reminder")
+            return v
+        }
+        v.setTextViewText(R.id.title, r.title)
+        v.setTextViewText(R.id.time, fmtWhen(r.atMs))
+        v.setTextViewText(R.id.location, r.loc ?: "")
+        v.openOnTap(ctx, R.id.root, "moment://reminder/${r.id}")
+        return v
+    }
+}
+
+// --------------------------------------------------------------- all-in-one
+
+class AllInOneWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_all_in_one)
+        val cd = snap?.upcomingCountdowns()?.firstOrNull()
+        if (cd == null) {
+            v.setTextViewText(R.id.cd_title, "Chưa có đếm ngược")
+            v.setTextViewText(R.id.cd_days, "")
+            v.openOnTap(ctx, R.id.cd_box, "moment://new/countdown")
+        } else {
+            val d = daysUntil(cd.targetMs)
+            v.setTextViewText(R.id.cd_title, cd.title)
+            v.setTextViewText(R.id.cd_days, if (d == 0L) "Hôm nay" else "$d ngày")
+            v.openOnTap(ctx, R.id.cd_box, "moment://countdown/${cd.id}")
+        }
+        val open = snap?.todayOpen().orEmpty()
+        addTaskRows(ctx, v, R.id.list, open.take(3))
+        v.setViewVisibility(R.id.empty, if (open.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
+        v.setTextViewText(R.id.empty, if (snap == null) "Mở Moment để bắt đầu" else "Không có việc hôm nay")
+        val r = snap?.nextReminder()
+        if (r == null) {
+            v.setTextViewText(R.id.rem_title, "Không có cuộc hẹn sắp tới")
+            v.setTextViewText(R.id.rem_time, "")
+            v.openOnTap(ctx, R.id.rem_box, "moment://new/reminder")
+        } else {
+            v.setTextViewText(R.id.rem_title, r.title)
+            v.setTextViewText(R.id.rem_time, fmtWhen(r.atMs) + (r.loc?.let { " · $it" } ?: ""))
+            v.openOnTap(ctx, R.id.rem_box, "moment://reminder/${r.id}")
+        }
+        return v
+    }
+}
+
+// ---------------------------------------------------------------- quick add
+
+class QuickAddWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_quick_add)
+        v.openOnTap(ctx, R.id.add_task, "moment://new/task")
+        v.openOnTap(ctx, R.id.add_reminder, "moment://new/reminder")
+        v.openOnTap(ctx, R.id.add_countdown, "moment://new/countdown")
+        return v
+    }
+}
+
+// -------------------------------------------------------------------- lunar
+
+private fun nextHolidayLine(snap: Snapshot, from: LocalDate): String {
+    for (i in 0..90) {
+        val date = from.plusDays(i.toLong())
+        val h = snap.dayItem(date)?.hol ?: continue
+        return when (i) {
+            0 -> "$h · hôm nay"
+            else -> "$h · còn $i ngày"
+        }
+    }
+    return "Không có ngày lễ sắp tới"
+}
+
+class LunarSmallWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_lunar_small)
+        val t = today()
+        val d = snap?.dayItem(t)
+        v.setTextViewText(R.id.weekday, weekdayName(t))
+        v.setTextViewText(R.id.solar, t.dayOfMonth.toString())
+        v.setTextViewText(R.id.lunar, if (d != null) "Âm ${lunarText(d)}" else "Mở Moment")
+        v.setTextViewText(R.id.year, if (d != null) "Năm ${d.ycc}" else "để cập nhật lịch")
+        v.openOnTap(ctx, R.id.root, "moment://calendar")
+        return v
+    }
+}
+
+class LunarMediumWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_lunar_medium)
+        val t = today()
+        val d = snap?.dayItem(t)
+        v.setTextViewText(R.id.month, "Tháng ${t.monthValue}, ${t.year}")
+        v.setTextViewText(R.id.solar, t.dayOfMonth.toString())
+        v.setTextViewText(R.id.weekday, weekdayName(t))
+        if (d == null || snap == null) {
+            v.setTextViewText(R.id.lunar, "Mở Moment để cập nhật lịch")
+            v.setTextViewText(R.id.canchi, "")
+            v.setTextViewText(R.id.holiday, "")
+        } else {
+            v.setTextViewText(R.id.lunar, "Âm lịch: ${lunarText(d)}")
+            v.setTextViewText(R.id.canchi, "Ngày ${d.cc} · tháng ${d.mcc} · năm ${d.ycc}")
+            v.setTextViewText(R.id.holiday, nextHolidayLine(snap, t))
+        }
+        v.openOnTap(ctx, R.id.root, "moment://calendar")
+        return v
+    }
+}
+
+class LunarLargeWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = RemoteViews(ctx.packageName, R.layout.w_lunar_large)
+        val t = today()
+        val first = t.withDayOfMonth(1)
+        val offset = first.dayOfWeek.value - 1 // Monday first
+        val weeks = (offset + first.lengthOfMonth() + 6) / 7
+        val td = snap?.dayItem(t)
+        v.setTextViewText(
+            R.id.title,
+            "Tháng ${t.monthValue}, ${t.year}" + (td?.let { " · Năm ${it.ycc}" } ?: ""),
+        )
+        v.removeAllViews(R.id.grid)
+        for (w in 0 until weeks) {
+            val row = RemoteViews(ctx.packageName, R.layout.w_cal_row)
+            for (c in 0 until 7) {
+                val date = first.plusDays((w * 7 + c - offset).toLong())
+                row.addView(R.id.week_row, cell(ctx, date, t, snap, date.monthValue == t.monthValue))
+            }
+            v.addView(R.id.grid, row)
+        }
+        val parts = mutableListOf<String>()
+        if (td != null) {
+            parts += "Hôm nay: ngày ${td.cc} · ÂL ${lunarText(td)}"
+            td.hol?.let { parts += it }
+            td.evt?.let { parts += it }
+        } else parts += "Mở Moment để cập nhật lịch"
+        v.setTextViewText(R.id.footer, parts.joinToString(" · "))
+        v.openOnTap(ctx, R.id.root, "moment://calendar")
+        return v
+    }
+
+    private fun cell(ctx: Context, date: LocalDate, today: LocalDate, snap: Snapshot?, inMonth: Boolean): RemoteViews {
+        val c = RemoteViews(ctx.packageName, R.layout.w_cal_cell)
+        val d = snap?.dayItem(date)
+        val isToday = date == today
+        val sunday = date.dayOfWeek.value == 7
+        c.setTextViewText(R.id.num, date.dayOfMonth.toString())
+        val numColor = when {
+            isToday -> color(ctx, R.color.w_white)
+            !inMonth -> color(ctx, R.color.w_text2)
+            d?.hol != null || sunday -> color(ctx, R.color.w_danger)
+            else -> color(ctx, R.color.w_text)
+        }
+        c.setTextColor(R.id.num, numColor)
+        if (d != null) {
+            val special = d.ld == 1 || d.ld == 15
+            c.setTextViewText(R.id.lun, if (d.ld == 1) "${d.ld}/${d.lm}" else d.ld.toString())
+            c.setTextColor(
+                R.id.lun,
+                when {
+                    isToday -> color(ctx, R.color.w_white)
+                    special && inMonth -> color(ctx, R.color.w_primary)
+                    else -> color(ctx, R.color.w_text2)
+                },
+            )
+            c.setViewVisibility(R.id.dot, if (d.evt != null) android.view.View.VISIBLE else android.view.View.INVISIBLE)
+        } else {
+            c.setTextViewText(R.id.lun, "")
+            c.setViewVisibility(R.id.dot, android.view.View.INVISIBLE)
+        }
+        if (isToday) c.setInt(R.id.cell, "setBackgroundResource", R.drawable.today_bg)
+        return c
+    }
+}
+
+// ------------------------------------------------------------------ refresh
+
+val allProviders: List<Class<out MomentWidget>> = listOf(
+    CountdownSmallWidget::class.java, CountdownWideWidget::class.java,
+    TodoSmallWidget::class.java, TodoLargeWidget::class.java,
+    ReminderWidget::class.java, AllInOneWidget::class.java, QuickAddWidget::class.java,
+    LunarSmallWidget::class.java, LunarMediumWidget::class.java, LunarLargeWidget::class.java,
+)
+
+/**
+ * Re-renders every widget when the date, time or timezone changes, after a
+ * reboot or app update — no Flutter engine needed.
+ */
+class RefreshReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val mgr = AppWidgetManager.getInstance(context)
+        for (cls in allProviders) {
+            val ids = mgr.getAppWidgetIds(ComponentName(context, cls))
+            if (ids.isEmpty()) continue
+            cls.getDeclaredConstructor().newInstance().onUpdate(context, mgr, ids)
+        }
+    }
+}

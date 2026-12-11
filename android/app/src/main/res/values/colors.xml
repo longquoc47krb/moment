@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#F7F9FF</color>
+    <color name="w_card">#E8ECF8</color>
+    <color name="w_text">#20283A</color>
+    <color name="w_text2">#8993A5</color>
+    <color name="w_primary">#5577EE</color>
+    <color name="w_secondary">#A99AF4</color>
+    <color name="w_danger">#F07883</color>
+    <color name="w_mint">#79CEB5</color>
+    <color name="w_white">#FFFFFF</color>
+    <color name="w_white70">#B3FFFFFF</color>
+</resources>

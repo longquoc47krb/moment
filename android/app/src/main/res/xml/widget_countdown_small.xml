@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="none"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/w_countdown"
+    android:previewLayout="@layout/w_countdown"
+    android:description="@string/w_desc_countdown"
+    android:configure="com.moment.moment.CountdownConfigureActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
