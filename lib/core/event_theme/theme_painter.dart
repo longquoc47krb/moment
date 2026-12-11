@@ -477,7 +477,9 @@ class ThemePainter extends CustomPainter {
     canvas.drawPath(star, Paint()..color = const Color(0xFFFFDD00));
   }
 
-  void _branch(Canvas canvas, Size size, double short, double t) {
+  void _branch(Canvas canvas, Size size, double full, double t) {
+    // Blossoms stay card-sized on tall headers.
+    final short = math.min(full, 200.0);
     // An apricot (mai) branch entering from the top-right corner.
     final anchor = Offset(size.width + 4, -4);
     canvas.save();
