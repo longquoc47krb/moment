@@ -108,9 +108,11 @@ class GlassCard extends StatelessWidget {
           child: Stack(
             children: [
               if (liquid)
-                LiquidGlassLayer(
-                  radius: inner.topLeft.x,
-                  style: _liquidStyle(spec),
+                Positioned.fill(
+                  child: LiquidGlassLayer(
+                    radius: inner.topLeft.x,
+                    style: _liquidStyle(spec),
+                  ),
                 ),
               // Specular highlight: light falling on the upper third.
               if (!liquid)
