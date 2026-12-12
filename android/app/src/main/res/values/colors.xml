@@ -10,4 +10,6 @@
     <color name="w_mint">#79CEB5</color>
     <color name="w_white">#FFFFFF</color>
     <color name="w_white70">#B3FFFFFF</color>
+    <color name="ic_launcher_background">#071B4A</color>
+    <color name="splash_background">#071B4A</color>
 </resources>

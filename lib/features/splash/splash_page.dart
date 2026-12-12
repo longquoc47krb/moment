@@ -52,25 +52,13 @@ class _SplashPageState extends ConsumerState<SplashPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      gradient: MomentColors.heroGradient,
-                      borderRadius: BorderRadius.circular(28),
-                      boxShadow: [
-                        BoxShadow(
-                          color: MomentColors.primary.withValues(alpha: 0.3),
-                          blurRadius: 28,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.schedule_rounded,
-                      size: 52,
-                      color: Colors.white,
-                    ),
+                  Image.asset(
+                    'assets/icon.png',
+                    width: 168,
+                    height: 168,
+                    cacheWidth: 504,
+                    filterQuality: FilterQuality.medium,
+                    excludeFromSemantics: true,
                   ),
                   const SizedBox(height: MomentDims.md),
                   Text(

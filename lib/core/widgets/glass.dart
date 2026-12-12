@@ -242,10 +242,10 @@ class GlassBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     const radius = BorderRadius.vertical(top: Radius.circular(28));
-    // Real refraction where the engine supports it; otherwise the frosted blur.
-    final liquid = LiquidGlassProgram.supported;
+    // Same Aurora background as the rest of the app (no liquid glass), under a
+    // light scrim so the form stays readable.
     final sheet = Material(
-      color: p.surface.withValues(alpha: liquid ? 0.04 : 0.92),
+      color: p.background.withValues(alpha: 0.55),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           MomentDims.screenPadding,
@@ -279,19 +279,7 @@ class GlassBottomSheet extends StatelessWidget {
     );
     return ClipRRect(
       borderRadius: radius,
-      child: liquid
-          ? Stack(
-              children: [
-                const Positioned.fill(
-                  child: LiquidGlassLayer(radius: 28, bottomRadius: 0),
-                ),
-                sheet,
-              ],
-            )
-          : BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-              child: sheet,
-            ),
+      child: MomentBackground(child: sheet),
     );
   }
 }
