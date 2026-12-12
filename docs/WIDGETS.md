@@ -1,6 +1,6 @@
 # Báo cáo widget – Moment
 
-Ứng dụng có **10 widget** Android. Danh sách khai báo ở `lib/core/widgets_sync/widget_catalog.dart`, phần Kotlin ở `android/app/src/main/kotlin/com/moment/moment/MomentWidgets.kt`, layout ở `res/layout/w_*.xml`.
+Ứng dụng có **11 widget** Android. Danh sách khai báo ở `lib/core/widgets_sync/widget_catalog.dart`, phần Kotlin ở `android/app/src/main/kotlin/com/moment/moment/MomentWidgets.kt`, layout ở `res/layout/w_*.xml`.
 
 ## Nguyên tắc chung
 
@@ -16,13 +16,14 @@
 
 ## Danh sách
 
-Tên hiển thị trong trình chọn widget của launcher: "Moment · Đếm ngược 2x2", "Đếm ngược 4x2", "Công việc nhỏ", "Công việc lớn", "Nhắc hẹn", "Tất cả trong một", "Thêm nhanh", "Lịch âm nhỏ", "Lịch âm vừa", "Lịch âm tháng".
+Tên hiển thị trong trình chọn widget của launcher: "Moment · Đếm ngược 2x2", "Đếm ngược 4x2", "Công việc nhỏ", "Công việc 3x2", "Công việc lớn", "Nhắc hẹn", "Tất cả trong một", "Thêm nhanh", "Lịch âm nhỏ", "Lịch âm vừa", "Lịch âm tháng".
 
 | # | Widget | Kích thước | Nội dung | Chạm vào |
 |---|--------|-----------|----------|----------|
 | 1 | Đếm ngược 2x2 | 2×2 | Số ngày còn lại (cỡ chữ tự co), nhãn, "tên · ngày" | Mở chi tiết sự kiện; chưa có sự kiện → tạo đếm ngược |
 | 2 | Đếm ngược 4x2 | 4×2 | Trái: số lớn + nhãn. Giữa: tên sự kiện + thứ, ngày. Phải: hình theme | Vùng số → danh sách đếm ngược; vùng tên/ngày → sửa sự kiện; phần còn lại → chi tiết |
 | 3 | Công việc nhỏ | 2×2 | Số việc chưa xong, việc kế tiếp, nút hoàn thành | Mở việc kế tiếp (không có → tạo việc); nút ✓ hoàn thành ngay |
+| 3b | Công việc 3×2 | 3×2 | Hai việc hôm nay kèm giờ, tiến độ x/y, ô tròn hoàn thành | Tiêu đề → tạo việc; phần còn lại → tab Công việc; ô tròn hoàn thành ngay |
 | 4 | Công việc lớn | 4×4 | Việc hôm nay, hạn chót, thanh tiến độ | Ô tròn hoàn thành việc; hàng việc mở chi tiết; tiêu đề tạo việc mới |
 | 5 | Nhắc hẹn | 4×2 | Cuộc hẹn kế tiếp, giờ, địa điểm | Mở nhắc hẹn; chưa có → tạo nhắc hẹn |
 | 6 | Tất cả trong một | 4×4 | Khối đếm ngược, danh sách việc hôm nay, nhắc hẹn kế tiếp | Mỗi khối mở mục tương ứng hoặc tạo mới |

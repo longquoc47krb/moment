@@ -24,6 +24,7 @@ const _names = {
   'CountdownSmallWidget': 'countdown_small',
   'CountdownWideWidget': 'countdown_wide',
   'TodoSmallWidget': 'todo_small',
+  'TodoMediumWidget': 'todo_medium',
   'TodoLargeWidget': 'todo_large',
   'ReminderWidget': 'reminder',
   'AllInOneWidget': 'all_in_one',

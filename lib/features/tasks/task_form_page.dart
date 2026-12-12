@@ -270,19 +270,19 @@ class _FormState extends ConsumerState<_Form> {
           PickerTile(
             icon: Icons.schedule_rounded,
             value: _due != null && _hasTime ? formatTime(_due!) : null,
-            placeholder: 'Giờ hoàn thành dự kiến (tùy chọn)',
+            placeholder: 'Thêm giờ (ví dụ 14:30)',
             onClear: () => setState(() {
               _hasTime = false;
               if (_due != null) {
                 _due = DateTime(_due!.year, _due!.month, _due!.day);
               }
             }),
-            onTap: () {
-              if (_due == null) {
-                showSnack(context, 'Hãy chọn ngày deadline trước');
-                return;
-              }
-              _pickDueTime();
+            onTap: () async {
+              // No deadline yet: a time implies today (undone if cancelled).
+              final hadDue = _due != null;
+              setState(() => _due ??= DateTime.now());
+              await _pickDueTime();
+              if (mounted && !hadDue && !_hasTime) setState(() => _due = null);
             },
           ),
           const FieldLabel('Mức độ ưu tiên'),

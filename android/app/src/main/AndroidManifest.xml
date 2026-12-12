@@ -63,6 +63,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_todo_small"/>
         </receiver>
+        <receiver android:name=".TodoMediumWidget" android:exported="true" android:label="Moment · Công việc 3x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_todo_medium"/>
+        </receiver>
         <receiver android:name=".TodoLargeWidget" android:exported="true" android:label="Moment · Công việc lớn">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>

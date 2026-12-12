@@ -35,10 +35,13 @@ private fun color(ctx: Context, res: Int) = ctx.getColor(res)
 private fun RemoteViews.openOnTap(ctx: Context, id: Int, uri: String) =
     setOnClickPendingIntent(id, Links.open(ctx, uri))
 
-private fun addTaskRows(ctx: Context, parent: RemoteViews, listId: Int, tasks: List<TaskItem>) {
+private fun addTaskRows(
+    ctx: Context, parent: RemoteViews, listId: Int, tasks: List<TaskItem>,
+    rowLayout: Int = R.layout.w_task_row,
+) {
     parent.removeAllViews(listId)
     for (t in tasks) {
-        val row = TextArt.inflate(ctx, R.layout.w_task_row)
+        val row = TextArt.inflate(ctx, rowLayout)
         row.t(ctx, R.id.row_title, t.title)
         row.t(ctx, R.id.row_due, dueLabel(t))
         row.setOnClickPendingIntent(R.id.check, Links.complete(ctx, "task", t.id))
@@ -140,6 +143,27 @@ class TodoSmallWidget : MomentWidget() {
             v.setViewVisibility(R.id.complete, android.view.View.VISIBLE)
             v.setOnClickPendingIntent(R.id.complete, Links.complete(ctx, "task", next.id))
         }
+        return v
+    }
+}
+
+class TodoMediumWidget : MomentWidget() {
+    override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
+        val v = TextArt.inflate(ctx, R.layout.w_todo_medium)
+        val open = snap?.todayOpen().orEmpty()
+        val done = snap?.todayDoneCount() ?: 0
+        v.t(ctx, R.id.progress_text, "$done/${open.size + done}")
+        v.openOnTap(ctx, R.id.header, "moment://new/task")
+        addTaskRows(ctx, v, R.id.list, open.take(2), R.layout.w_task_row_s)
+        if (open.isEmpty()) {
+            v.setViewVisibility(R.id.empty, android.view.View.VISIBLE)
+            v.t(
+                ctx, R.id.empty,
+                if (snap == null) "Mở Moment để bắt đầu"
+                else if (done > 0) "Đã xong hết việc hôm nay" else "Không có việc hôm nay",
+            )
+        }
+        v.openOnTap(ctx, R.id.root, "moment://tasks")
         return v
     }
 }
@@ -351,7 +375,7 @@ class LunarLargeWidget : MomentWidget() {
 
 val allProviders: List<Class<out MomentWidget>> = listOf(
     CountdownSmallWidget::class.java, CountdownWideWidget::class.java,
-    TodoSmallWidget::class.java, TodoLargeWidget::class.java,
+    TodoSmallWidget::class.java, TodoMediumWidget::class.java, TodoLargeWidget::class.java,
     ReminderWidget::class.java, AllInOneWidget::class.java, QuickAddWidget::class.java,
     LunarSmallWidget::class.java, LunarMediumWidget::class.java, LunarLargeWidget::class.java,
 )

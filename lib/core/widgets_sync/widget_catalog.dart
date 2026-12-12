@@ -38,6 +38,13 @@ const widgetCatalog = <WidgetSpec>[
     lunar: false,
   ),
   WidgetSpec(
+    androidName: 'TodoMediumWidget',
+    title: 'Công việc 3x2',
+    size: '3x2',
+    description: 'Hai việc hôm nay kèm giờ, tiến độ; chạm ô tròn để hoàn thành.',
+    lunar: false,
+  ),
+  WidgetSpec(
     androidName: 'TodoLargeWidget',
     title: 'Công việc lớn',
     size: '4x4',

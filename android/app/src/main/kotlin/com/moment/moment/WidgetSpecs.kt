@@ -78,10 +78,19 @@ internal fun specsFor(layout: Int): Map<Int, TextSpec> = when (layout) {
         R.id.empty to TextSpec(16.0f, R.color.w_text2, false, false, 3, true, 0f, null, 300),
     )
     R.layout.w_todo_small -> mapOf(
-        R.id.w_todo_small_t1 to TextSpec(14.0f, R.color.w_text2, false, false, 3, false, 0f, "Công việc", 130),
-        R.id.count to TextSpec(54.0f, R.color.w_primary, true, true, 3, false, 0f, null, 130),
-        R.id.count_label to TextSpec(14.0f, R.color.w_text2, false, false, 3, false, 0f, null, 130),
-        R.id.next to TextSpec(15.0f, R.color.w_text, false, false, 2, false, 0f, null, 130),
+        R.id.w_todo_small_t1 to TextSpec(12.0f, R.color.w_text2, false, false, 1, false, 0f, "Công việc", 130),
+        R.id.count to TextSpec(80.0f, R.color.w_primary, true, true, 1, false, 0f, null, 130, true),
+        R.id.count_label to TextSpec(12.0f, R.color.w_text2, false, false, 1, false, 0f, null, 80),
+        R.id.next to TextSpec(13.0f, R.color.w_text, false, false, 2, false, 0f, null, 100),
+    )
+    R.layout.w_todo_medium -> mapOf(
+        R.id.title to TextSpec(15.0f, R.color.w_text, true, false, 1, false, 0f, "Việc hôm nay", 130),
+        R.id.progress_text to TextSpec(13.0f, R.color.w_primary, true, false, 1, false, 0f, null, 50),
+        R.id.empty to TextSpec(14.0f, R.color.w_text2, false, false, 2, true, 0f, null, 170),
+    )
+    R.layout.w_task_row_s -> mapOf(
+        R.id.row_title to TextSpec(14.0f, R.color.w_text, false, false, 1, false, 0f, null, 110),
+        R.id.row_due to TextSpec(11.0f, R.color.w_text2, false, false, 1, false, 0f, null, 64),
     )
     else -> emptyMap()
 }

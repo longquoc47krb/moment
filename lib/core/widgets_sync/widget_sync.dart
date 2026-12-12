@@ -155,6 +155,8 @@ String? routeFromWidgetUri(Uri? uri) {
       return '/countdown';
     case 'calendar':
       return '/calendar';
+    case 'tasks':
+      return '/tasks';
   }
   return null;
 }

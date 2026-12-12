@@ -135,6 +135,7 @@ class WidgetPreview extends StatelessWidget {
       'CountdownSmallWidget' => _CountdownBody(data: data, wide: false),
       'CountdownWideWidget' => _CountdownBody(data: data, wide: true),
       'TodoSmallWidget' => _TodoSmall(data: data),
+      'TodoMediumWidget' => _TodoMedium(data: data),
       'TodoLargeWidget' => _TodoLarge(data: data),
       'ReminderWidget' => _ReminderBody(data: data),
       'AllInOneWidget' => _AllInOne(data: data),
@@ -351,7 +352,9 @@ Widget _taskRow(Task t, DateTime now) {
         ),
         if (t.dueAt != null)
           Text(
-            formatDate(t.dueAt!),
+            t.hasDueTime
+                ? '${formatDate(t.dueAt!)} ${formatTime(t.dueAt!)}'
+                : formatDate(t.dueAt!),
             style: _s(13, color: overdue ? _danger : _text2),
           ),
       ],
@@ -415,6 +418,36 @@ class _TodoSmall extends StatelessWidget {
               ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _TodoMedium extends StatelessWidget {
+  const _TodoMedium({required this.data});
+  final WidgetPreviewData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = data.openTasks;
+    final total = open.length + data.doneToday;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('Việc hôm nay', style: _s(15, bold: true))),
+            Text(
+              '${data.doneToday}/$total',
+              style: _s(13, color: _primary, bold: true),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        if (open.isEmpty)
+          Expanded(child: _empty('Không có việc hôm nay'))
+        else
+          for (final t in open.take(2)) _taskRow(t, data.now),
       ],
     );
   }
