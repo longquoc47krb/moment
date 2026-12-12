@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:moment/core/clock.dart';
+import 'package:moment/core/event_theme/sprite_cache.dart';
+import 'package:moment/domain/event_theme/event_theme.dart';
 import 'package:moment/core/widgets/emoji.dart';
 import 'package:moment/core/notifications/notification_service.dart';
 import 'package:moment/core/notifications/notification_sync.dart';
@@ -74,6 +76,14 @@ Future<TestApp> pumpApp(
       await precacheImage(AssetImage(e.asset), context);
     }
   });
+  // Theme sprites are cached globally; loading them up front keeps goldens
+  // independent of test order.
+  await tester.runAsync(
+    () => SpriteCache.instance.ensure({
+      for (final t in builtInThemes) ...t.sprites,
+    }),
+  );
+  await tester.pump();
   return TestApp(container, db);
 }
 
