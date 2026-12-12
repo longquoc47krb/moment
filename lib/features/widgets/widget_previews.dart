@@ -16,16 +16,20 @@ import '../../domain/queries.dart';
 // previews match the real widgets.
 // Set from the theme at the start of every WidgetPreview build (light and
 // night values match res/values and res/values-night).
-Color _bg = const Color(0xFFF7F9FF);
-Color _card = const Color(0xFFE8ECF8);
+Color _card = const Color(0x73FFFFFF);
+Color _glassTop = const Color(0xB3FFFFFF);
+Color _glassBottom = const Color(0x73EEF3FF);
+Color _rim = const Color(0x8CFFFFFF);
 Color _text = const Color(0xFF20283A);
 Color _text2 = const Color(0xFF8993A5);
 Color _primary = const Color(0xFF5577EE);
 Color _danger = const Color(0xFFF07883);
 
 void _applyPalette(bool dark) {
-  _bg = Color(dark ? 0xFF1B2030 : 0xFFF7F9FF);
-  _card = Color(dark ? 0xFF2A3148 : 0xFFE8ECF8);
+  _card = Color(dark ? 0x33FFFFFF : 0x73FFFFFF);
+  _glassTop = Color(dark ? 0xA61E2A44 : 0xB3FFFFFF);
+  _glassBottom = Color(dark ? 0x8C141B2D : 0x73EEF3FF);
+  _rim = Color(dark ? 0x47FFFFFF : 0x8CFFFFFF);
   _text = Color(dark ? 0xFFF2F4FA : 0xFF20283A);
   _text2 = Color(dark ? 0xFFA0A8BC : 0xFF8993A5);
   _primary = Color(dark ? 0xFF7C98F5 : 0xFF5577EE);
@@ -153,8 +157,14 @@ class WidgetPreview extends StatelessWidget {
       height: size.height,
       padding: EdgeInsets.all(spec.androidName == 'QuickAddWidget' ? 8 : 14),
       decoration: BoxDecoration(
-        color: gradient ? null : _bg,
-        gradient: gradient && !themed ? _gradient : null,
+        gradient: gradient
+            ? (themed ? null : _gradient)
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [_glassTop, _glassBottom],
+              ),
+        border: gradient ? null : Border.all(color: _rim),
         borderRadius: BorderRadius.circular(24),
       ),
       child: DefaultTextStyle(

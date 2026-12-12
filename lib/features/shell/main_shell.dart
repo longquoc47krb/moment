@@ -17,7 +17,6 @@ const _navItems = [
   NavItemData('Cài đặt', Icons.settings_outlined, Icons.settings),
 ];
 
-const _tasksIndex = 1;
 const _calendarIndex = 2;
 const _settingsIndex = 4;
 
@@ -94,8 +93,6 @@ class MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final index = shell.currentIndex;
     return MomentBackground(
-      // Calendar and To-do sit on the Liquid Glass background.
-      liquid: index == _calendarIndex || index == _tasksIndex,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: shell,
