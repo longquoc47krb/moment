@@ -27,6 +27,8 @@ class TextSpec(
     val letterSpacing: Float,
     val fixedText: String?,
     val maxWidthDp: Int,
+    /** Crop to the glyphs' ink box (big numbers) instead of the full line height. */
+    val tight: Boolean = false,
 )
 
 /**
@@ -62,6 +64,13 @@ object TextArt {
             setShadowLayer(3f * dm.density, 0f, 1.5f * dm.density, 0x80000000.toInt())
         }
         val pad = ceil(5f * dm.density).toInt()
+        if (s.tight && !text.contains("\n")) {
+            val b = android.graphics.Rect()
+            paint.getTextBounds(text, 0, text.length, b)
+            val tb = Bitmap.createBitmap(b.width() + pad * 2, b.height() + pad * 2, Bitmap.Config.ARGB_8888)
+            Canvas(tb).drawText(text, (pad - b.left).toFloat(), (pad - b.top).toFloat(), paint)
+            return tb
+        }
         val maxW = (s.maxWidthDp * dm.density).toInt()
         val avail = max(maxW, 10)
         val align = if (s.center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL
