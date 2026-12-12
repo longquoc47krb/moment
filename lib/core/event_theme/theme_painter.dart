@@ -608,11 +608,11 @@ class ThemePainter extends CustomPainter {
   /// Side-profile airliner flying left to right at constant altitude, entering
   /// and leaving fully off-screen so the loop has no visible reset.
   void _plane(Canvas canvas, Size size, double short, double t) {
-    final pw = math.min(short * 0.5, size.width * 0.42);
+    final pw = math.min(short * 0.4, size.width * 0.36);
     const period = 26.0;
     final prog = (t / period + 0.2) % 1.0;
     final x = -pw * 1.3 + prog * (size.width + pw * 2.6);
-    final y = size.height * 0.3 + math.sin(t * 0.9) * pw * 0.012;
+    final y = size.height * 0.095 + math.sin(t * 0.9) * pw * 0.012;
     canvas.save();
     canvas.translate(x, y);
     canvas.rotate(math.sin(t * 0.7) * 0.006); // subtle sway, stays side-on

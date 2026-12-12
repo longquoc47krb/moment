@@ -7,7 +7,7 @@
     <ImageView android:id="@+id/bg_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
   </ViewFlipper>
   <!-- Scrim is darker on the left (text) and clears on the right so the artwork stays visible. -->
-  <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_glass_scrim_wide" android:importantForAccessibility="no" />
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_glass_scrim_wide" android:scaleType="fitXY" android:importantForAccessibility="no" />
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:paddingTop="10dp" android:paddingBottom="10dp" android:paddingStart="14dp" android:paddingEnd="8dp">
     <LinearLayout android:id="@+id/zone_number" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="38" android:orientation="vertical" android:gravity="center_horizontal">
       <TextView android:id="@+id/number" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:fontFamily="sans-serif-black" android:textStyle="bold" android:textColor="@color/w_white" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="22sp" android:autoSizeMaxTextSize="76sp" android:autoSizeStepGranularity="2sp" android:shadowColor="#66000000" android:shadowDy="2" android:shadowRadius="6" />
