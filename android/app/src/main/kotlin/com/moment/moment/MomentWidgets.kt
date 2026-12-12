@@ -96,13 +96,11 @@ abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
     /** Shows the pre-rendered event theme; falls back to the gradient if the files are missing. */
     private fun applyArt(ctx: Context, v: RemoteViews, item: CountdownItem, maxFrames: Int) {
         val art = item.art ?: return
-        val night = (ctx.resources.configuration.uiMode and
-            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        // Widgets have a light look only.
         val frames = (0 until item.frames.coerceIn(1, maxFrames)).mapNotNull { f ->
             val file = java.io.File(
                 ctx.filesDir,
-                "widget_art/${art}_${if (wide) "w" else "s"}_${if (night) "d" else "l"}_$f.png",
+                "widget_art/${art}_${if (wide) "w" else "s"}_l_$f.png",
             )
             if (!file.exists()) null else android.graphics.BitmapFactory.decodeFile(file.path)
         }
