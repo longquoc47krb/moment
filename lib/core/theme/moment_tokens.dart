@@ -9,9 +9,9 @@ abstract final class MomentColors {
   static const pink = Color(0xFFE52B70);
   static const cyan = Color(0xFF55DDF5);
 
-  /// Accent for text, icons and selected states (pink reads on navy; garnet
-  /// is too dark there).
-  static const primary = pink;
+  /// Gold: accent for text, icons and selected states.
+  static const gold = Color(0xFFFDC52C);
+  static const primary = gold;
   static const secondary = cyan;
   static const mint = Color(0xFF79CEB5);
   static const danger = Color(0xFFF07883);

@@ -156,7 +156,7 @@ class MomentFab extends StatelessWidget {
                       refractionAmount: 18,
                       saturation: 1.2,
                       brightness: 0.2,
-                      tint: MomentColors.primary.withValues(alpha: 0.78),
+                      tint: MomentColors.pink.withValues(alpha: 0.78),
                     ),
                   ),
                 ),

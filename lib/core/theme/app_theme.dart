@@ -20,6 +20,7 @@ abstract final class AppTheme {
           brightness: brightness,
         ).copyWith(
           primary: MomentColors.primary,
+          onPrimary: MomentColors.midnight,
           secondary: MomentColors.secondary,
           tertiary: MomentColors.mint,
           error: MomentColors.danger,

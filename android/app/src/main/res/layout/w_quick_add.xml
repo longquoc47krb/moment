@@ -2,14 +2,14 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="horizontal" android:padding="8dp">
   <LinearLayout android:id="@+id/add_task" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
     <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_task" android:contentDescription="Thêm công việc" />
-    <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Việc" android:textSize="13sp" android:textColor="@color/w_text" />
+    <TextView android:fontFamily="@font/fc_barcelona" android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Việc" android:textSize="13sp" android:textColor="@color/w_text" />
   </LinearLayout>
   <LinearLayout android:id="@+id/add_reminder" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
     <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_bell" android:contentDescription="Thêm nhắc hẹn" />
-    <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hẹn" android:textSize="13sp" android:textColor="@color/w_text" />
+    <TextView android:fontFamily="@font/fc_barcelona" android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hẹn" android:textSize="13sp" android:textColor="@color/w_text" />
   </LinearLayout>
   <LinearLayout android:id="@+id/add_countdown" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
     <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_hourglass" android:contentDescription="Thêm đếm ngược" />
-    <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đếm" android:textSize="13sp" android:textColor="@color/w_text" />
+    <TextView android:fontFamily="@font/fc_barcelona" android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đếm" android:textSize="13sp" android:textColor="@color/w_text" />
   </LinearLayout>
 </LinearLayout>

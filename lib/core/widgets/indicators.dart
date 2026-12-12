@@ -127,7 +127,11 @@ class TaskCheckbox extends StatelessWidget {
               ),
             ),
             child: checked
-                ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                ? const Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: MomentColors.midnight,
+                  )
                 : null,
           ),
         ),
