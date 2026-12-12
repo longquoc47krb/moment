@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../../core/clock.dart';
 import '../../core/theme/moment_tokens.dart';
+import '../../data/providers.dart';
+import 'widget_previews.dart';
 import '../../core/widgets/forms.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets_sync/widget_catalog.dart';
@@ -48,6 +51,12 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = context.palette;
+    final data = WidgetPreviewData.from(
+      now: ref.watch(clockProvider)(),
+      countdowns: ref.watch(countdownsProvider).value ?? const [],
+      tasks: ref.watch(tasksProvider).value ?? const [],
+      reminders: ref.watch(remindersProvider).value ?? const [],
+    );
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: MomentBackground(
@@ -86,50 +95,51 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
                       itemBuilder: (context, i) {
                         final w = widgetCatalog[i];
                         return GlassCard(
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: MomentColors.primary.withValues(
-                                    alpha: 0.12,
+                              Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 220,
                                   ),
-                                  borderRadius: BorderRadius.circular(16),
+                                  child: FittedBox(
+                                    child: WidgetPreview(spec: w, data: data),
+                                  ),
                                 ),
-                                child: Text(
-                                  w.size,
-                                  style: theme.textTheme.labelLarge?.copyWith(
+                              ),
+                              const SizedBox(height: MomentDims.md),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${w.title} · ${w.size}',
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          w.description,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: p.textSecondary,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Thêm ${w.title}',
+                                    icon: const Icon(
+                                      Icons.add_circle_outline_rounded,
+                                    ),
                                     color: MomentColors.primary,
+                                    onPressed: () => _add(w, canPin),
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: MomentDims.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      w.title,
-                                      style: theme.textTheme.titleMedium,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      w.description,
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(color: p.textSecondary),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                tooltip: 'Thêm ${w.title}',
-                                icon: const Icon(
-                                  Icons.add_circle_outline_rounded,
-                                ),
-                                color: MomentColors.primary,
-                                onPressed: () => _add(w, canPin),
+                                ],
                               ),
                             ],
                           ),

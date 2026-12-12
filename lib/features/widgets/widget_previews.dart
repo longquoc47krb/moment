@@ -1,0 +1,633 @@
+import 'package:flutter/material.dart';
+
+import '../../core/format.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/emoji.dart';
+import '../../core/widgets_sync/widget_catalog.dart';
+import '../../domain/entities/entities.dart';
+import '../../domain/holidays.dart';
+import '../../domain/lunar/lunar_calendar.dart';
+import '../../domain/queries.dart';
+
+// Colours copied from android/app/src/main/res/values/colors.xml so the
+// previews match the real widgets.
+// Set from the theme at the start of every WidgetPreview build (light and
+// night values match res/values and res/values-night).
+Color _bg = const Color(0xFFF7F9FF);
+Color _card = const Color(0xFFE8ECF8);
+Color _text = const Color(0xFF20283A);
+Color _text2 = const Color(0xFF8993A5);
+Color _primary = const Color(0xFF5577EE);
+Color _danger = const Color(0xFFF07883);
+
+void _applyPalette(bool dark) {
+  _bg = Color(dark ? 0xFF1B2030 : 0xFFF7F9FF);
+  _card = Color(dark ? 0xFF2A3148 : 0xFFE8ECF8);
+  _text = Color(dark ? 0xFFF2F4FA : 0xFF20283A);
+  _text2 = Color(dark ? 0xFFA0A8BC : 0xFF8993A5);
+  _primary = Color(dark ? 0xFF7C98F5 : 0xFF5577EE);
+  _danger = Color(dark ? 0xFFF58A94 : 0xFFF07883);
+}
+
+const _white70 = Color(0xB3FFFFFF);
+const _gradient = LinearGradient(
+  begin: Alignment.topRight,
+  end: Alignment.bottomLeft,
+  colors: [Color(0xFF7C9BF7), Color(0xFF5577EE), Color(0xFFA99AF4)],
+);
+
+/// What the previews show: the user's own data, never invented samples.
+class WidgetPreviewData {
+  const WidgetPreviewData({
+    required this.now,
+    this.countdown,
+    this.openTasks = const [],
+    this.doneToday = 0,
+    this.reminder,
+  });
+
+  final DateTime now;
+  final Countdown? countdown;
+  final List<Task> openTasks;
+  final int doneToday;
+  final Reminder? reminder;
+
+  factory WidgetPreviewData.from({
+    required DateTime now,
+    required List<Countdown> countdowns,
+    required List<TaskWithSubtasks> tasks,
+    required List<Reminder> reminders,
+  }) {
+    final today = dateOnly(now);
+    final cds =
+        countdowns
+            .where((c) => !c.isArchived && !c.targetAt.isBefore(today))
+            .toList()
+          ..sort((a, b) {
+            if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
+            return a.targetAt.compareTo(b.targetAt);
+          });
+    final open =
+        tasks
+            .map((t) => t.task)
+            .where((t) => !t.isCompleted && !t.isArchived)
+            .toList()
+          ..sort((a, b) {
+            if (a.dueAt == null && b.dueAt == null) return 0;
+            if (a.dueAt == null) return 1;
+            if (b.dueAt == null) return -1;
+            return a.dueAt!.compareTo(b.dueAt!);
+          });
+    final done = tasks
+        .map((t) => t.task)
+        .where(
+          (t) =>
+              t.isCompleted &&
+              !t.isArchived &&
+              t.completedAt != null &&
+              dateOnly(t.completedAt!) == today,
+        )
+        .length;
+    final next =
+        reminders
+            .where((r) => !r.isCompleted && !r.remindAt.isBefore(now))
+            .toList()
+          ..sort((a, b) => a.remindAt.compareTo(b.remindAt));
+    return WidgetPreviewData(
+      now: now,
+      countdown: cds.firstOrNull,
+      openTasks: open,
+      doneToday: done,
+      reminder: next.firstOrNull,
+    );
+  }
+}
+
+/// Size of one launcher cell used for the previews, in logical pixels.
+const _cell = 84.0;
+
+/// A Flutter drawing of a shipped Android widget, in its real size and colours.
+/// It mirrors the native layout; the real thing is rendered by RemoteViews.
+class WidgetPreview extends StatelessWidget {
+  const WidgetPreview({super.key, required this.spec, required this.data});
+  final WidgetSpec spec;
+  final WidgetPreviewData data;
+
+  static Size sizeOf(WidgetSpec s) {
+    final p = s.size.split('x');
+    return Size(int.parse(p[0]) * _cell, int.parse(p[1]) * _cell);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _applyPalette(Theme.of(context).brightness == Brightness.dark);
+    final size = sizeOf(spec);
+    final body = switch (spec.androidName) {
+      'CountdownSmallWidget' => _CountdownBody(data: data, wide: false),
+      'CountdownWideWidget' => _CountdownBody(data: data, wide: true),
+      'TodoSmallWidget' => _TodoSmall(data: data),
+      'TodoLargeWidget' => _TodoLarge(data: data),
+      'ReminderWidget' => _ReminderBody(data: data),
+      'AllInOneWidget' => _AllInOne(data: data),
+      'QuickAddWidget' => const _QuickAdd(),
+      'LunarSmallWidget' => _LunarSmall(now: data.now),
+      'LunarMediumWidget' => _LunarMedium(now: data.now),
+      'LunarLargeWidget' => _LunarLarge(now: data.now),
+      _ => const SizedBox.shrink(),
+    };
+    final gradient = spec.androidName.startsWith('Countdown');
+    return Semantics(
+      label: 'Xem trước widget ${spec.title}',
+      child: Container(
+        width: size.width,
+        height: size.height,
+        padding: EdgeInsets.all(spec.androidName == 'QuickAddWidget' ? 8 : 14),
+        decoration: BoxDecoration(
+          color: gradient ? null : _bg,
+          gradient: gradient ? _gradient : null,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: DefaultTextStyle(
+          style: TextStyle(
+            fontFamily: AppTheme.fontFamily,
+            color: _text,
+            fontSize: 13,
+          ),
+          child: body,
+        ),
+      ),
+    );
+  }
+}
+
+TextStyle _s(double size, {Color? color, bool bold = false}) => TextStyle(
+  fontSize: size,
+  color: color ?? _text,
+  fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+  height: 1.15,
+);
+
+Widget _empty(String text, {Color? color}) => Center(
+  child: Text(
+    text,
+    textAlign: TextAlign.center,
+    style: _s(12, color: color ?? _text2),
+  ),
+);
+
+class _CountdownBody extends StatelessWidget {
+  const _CountdownBody({required this.data, required this.wide});
+  final WidgetPreviewData data;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = data.countdown;
+    if (c == null) return _empty('Chưa có đếm ngược', color: _white70);
+    final days = dateOnly(c.targetAt).difference(dateOnly(data.now)).inDays;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            EmojiIcon(emojiAt(c.iconIndex), size: wide ? 26 : 22),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                c.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _s(14, color: Colors.white, bold: true),
+              ),
+            ),
+          ],
+        ),
+        const Spacer(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              days == 0 ? 'Hôm nay' : '$days',
+              style: _s(days == 0 ? 28 : 38, color: Colors.white, bold: true),
+            ),
+            if (days > 0) ...[
+              const SizedBox(width: 6),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text('ngày', style: _s(14, color: _white70)),
+              ),
+            ],
+          ],
+        ),
+        if (wide) Text(formatDate(c.targetAt), style: _s(12, color: _white70)),
+      ],
+    );
+  }
+}
+
+Widget _taskRow(Task t, DateTime now) {
+  final overdue = t.dueAt != null && t.dueAt!.isBefore(now);
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      children: [
+        Icon(Icons.radio_button_unchecked_rounded, size: 20, color: _primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            t.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _s(13),
+          ),
+        ),
+        if (t.dueAt != null)
+          Text(
+            formatDate(t.dueAt!),
+            style: _s(11, color: overdue ? _danger : _text2),
+          ),
+      ],
+    ),
+  );
+}
+
+class _TodoSmall extends StatelessWidget {
+  const _TodoSmall({required this.data});
+  final WidgetPreviewData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = data.openTasks;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Công việc', style: _s(12, color: _text2)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('${open.length}', style: _s(34, color: _primary, bold: true)),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  'chưa xong',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _s(12, color: _text2),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const Spacer(),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                open.isEmpty ? 'Không có việc nào' : open.first.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _s(13),
+              ),
+            ),
+            if (open.isNotEmpty)
+              Icon(
+                Icons.radio_button_unchecked_rounded,
+                size: 28,
+                color: _primary,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TodoLarge extends StatelessWidget {
+  const _TodoLarge({required this.data});
+  final WidgetPreviewData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = data.openTasks;
+    final total = open.length + data.doneToday;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('Công việc', style: _s(16, bold: true))),
+            Text(
+              '${data.doneToday}/$total',
+              style: _s(13, color: _primary, bold: true),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: total == 0 ? 0 : data.doneToday / total,
+            minHeight: 6,
+            color: _primary,
+            backgroundColor: _card,
+          ),
+        ),
+        const SizedBox(height: 6),
+        if (open.isEmpty)
+          Expanded(child: _empty('Không có việc nào'))
+        else
+          for (final t in open.take(6)) _taskRow(t, data.now),
+      ],
+    );
+  }
+}
+
+class _ReminderBody extends StatelessWidget {
+  const _ReminderBody({required this.data});
+  final WidgetPreviewData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = data.reminder;
+    if (r == null) return _empty('Không có cuộc hẹn sắp tới');
+    return Row(
+      children: [
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(color: _card, shape: BoxShape.circle),
+          child: const Center(child: EmojiIcon(Emoji.bell, size: 30)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Nhắc hẹn kế tiếp', style: _s(11, color: _text2)),
+              Text(
+                r.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _s(16, bold: true),
+              ),
+              Text(
+                '${formatTime(r.remindAt)} · ${formatDate(r.remindAt)}'
+                '${r.location != null && r.location!.isNotEmpty ? ' · ${r.location}' : ''}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _s(12, color: _primary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AllInOne extends StatelessWidget {
+  const _AllInOne({required this.data});
+  final WidgetPreviewData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = data.countdown;
+    final days = c == null
+        ? null
+        : dateOnly(c.targetAt).difference(dateOnly(data.now)).inDays;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            gradient: _gradient,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: c == null
+              ? Text('Chưa có đếm ngược', style: _s(13, color: _white70))
+              : Row(
+                  children: [
+                    EmojiIcon(emojiAt(c.iconIndex), size: 28),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        c.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _s(14, color: Colors.white, bold: true),
+                      ),
+                    ),
+                    Text(
+                      days == 0 ? 'Hôm nay' : '$days ngày',
+                      style: _s(18, color: Colors.white, bold: true),
+                    ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 10),
+        Text('Việc hôm nay', style: _s(12, color: _text2)),
+        if (data.openTasks.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text('Không có việc nào', style: _s(13)),
+          )
+        else
+          for (final t in data.openTasks.take(3)) _taskRow(t, data.now),
+        const Spacer(),
+        if (data.reminder != null)
+          Row(
+            children: [
+              const EmojiIcon(Emoji.bell, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${data.reminder!.title} · ${formatTime(data.reminder!.remindAt)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _s(13),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _QuickAdd extends StatelessWidget {
+  const _QuickAdd();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(Widget icon, String label) => Expanded(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          icon,
+          const SizedBox(height: 2),
+          Text(label, style: _s(11)),
+        ],
+      ),
+    );
+    return Row(
+      children: [
+        item(Icon(Icons.task_alt_rounded, size: 26, color: _primary), 'Việc'),
+        item(const EmojiIcon(Emoji.bell, size: 26), 'Hẹn'),
+        item(const EmojiIcon(Emoji.hourglass, size: 26), 'Đếm'),
+      ],
+    );
+  }
+}
+
+class _LunarSmall extends StatelessWidget {
+  const _LunarSmall({required this.now});
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = LunarCalendar.solarToLunar(now);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(LunarCalendar.weekdayName(now), style: _s(12, color: _text2)),
+        Text('${now.day}', style: _s(40, color: _primary, bold: true)),
+        Text(lunarShort(l), style: _s(15, bold: true)),
+        Text(LunarCalendar.yearCanChi(l.year), style: _s(11, color: _text2)),
+      ],
+    );
+  }
+}
+
+class _LunarMedium extends StatelessWidget {
+  const _LunarMedium({required this.now});
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = LunarCalendar.solarToLunar(now);
+    final holiday = holidaysOn(now).firstOrNull;
+    return Row(
+      children: [
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(LunarCalendar.weekdayName(now), style: _s(12, color: _text2)),
+            Text('${now.day}', style: _s(48, color: _primary, bold: true)),
+            Text(
+              'Tháng ${now.month}/${now.year}',
+              style: _s(11, color: _text2),
+            ),
+          ],
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Âm lịch ${lunarShort(l)}', style: _s(17, bold: true)),
+              Text(
+                'Ngày ${LunarCalendar.dayCanChi(now)}',
+                style: _s(12, color: _text2),
+              ),
+              Text(
+                'Năm ${LunarCalendar.yearCanChi(l.year)}',
+                style: _s(12, color: _text2),
+              ),
+              if (holiday != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    holiday.name,
+                    style: _s(12, color: _danger, bold: true),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LunarLarge extends StatelessWidget {
+  const _LunarLarge({required this.now});
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final first = DateTime(now.year, now.month);
+    final days = DateUtils.getDaysInMonth(now.year, now.month);
+    final lead = first.weekday - 1; // Monday first
+    final rows = ((lead + days) / 7).ceil();
+    return Column(
+      children: [
+        Text('Tháng ${now.month}, ${now.year}', style: _s(15, bold: true)),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            for (var i = 1; i <= 7; i++)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    weekdayShort(i),
+                    style: _s(10, color: i >= 6 ? _danger : _text2),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        for (var r = 0; r < rows; r++)
+          Expanded(
+            child: Row(
+              children: [
+                for (var c = 0; c < 7; c++)
+                  Expanded(child: _day(r * 7 + c - lead + 1, days)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _day(int d, int days) {
+    if (d < 1 || d > days) return const SizedBox.shrink();
+    final date = DateTime(now.year, now.month, d);
+    final l = LunarCalendar.solarToLunar(date);
+    final today = d == now.day;
+    final special = l.day == 1 || l.day == 15 || holidaysOn(date).isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.all(1),
+      decoration: BoxDecoration(
+        color: today ? _primary : null,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '$d',
+            style: _s(12, bold: true, color: today ? Colors.white : _text),
+          ),
+          Text(
+            l.day == 1 ? lunarShort(l) : '${l.day}',
+            style: _s(
+              8,
+              color: today
+                  ? _white70
+                  : special
+                  ? _danger
+                  : _text2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

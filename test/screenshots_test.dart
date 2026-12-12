@@ -352,4 +352,37 @@ void main() {
     await settle(tester);
     await shot('13_countdown_form');
   });
+
+  // The gallery draws every shipped widget from the user's own data. Tall
+  // surface so all ten previews land in one image.
+  for (final dark in [false, true]) {
+    testWidgets('widget gallery ${dark ? 'dark' : 'light'}', (tester) async {
+      final app = await pumpApp(
+        tester,
+        size: const Size(1080, 9000),
+        prefs: {'onboarding_done': true, if (dark) 'theme_mode': 'dark'},
+      );
+      await _seed(tester, app);
+      await settle(tester);
+      await tester.tap(find.text('Cài đặt').last);
+      await settle(tester);
+      await tester.tap(find.text('Widget màn hình chính'));
+      await settle(tester);
+      await shot(dark ? '17_widgets_dark' : '16_widgets_light');
+    });
+  }
+
+  testWidgets('widget gallery with no data shows honest empty states', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: const Size(1080, 9000));
+    await settle(tester);
+    await tester.tap(find.text('Cài đặt').last);
+    await settle(tester);
+    await tester.tap(find.text('Widget màn hình chính'));
+    await settle(tester);
+    expect(find.text('Chưa có đếm ngược'), findsWidgets);
+    expect(find.text('Không có cuộc hẹn sắp tới'), findsOneWidget);
+    expect(find.text('Không có việc nào'), findsWidgets);
+  });
 }
