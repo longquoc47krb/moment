@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 import '../../core/clock.dart';
 import '../../core/theme/moment_tokens.dart';
 import '../../data/providers.dart';
+import '../../core/event_theme/event_theme_providers.dart';
 import 'widget_previews.dart';
 import '../../core/widgets/forms.dart';
 import '../../core/widgets/glass.dart';
@@ -56,6 +57,7 @@ class _WidgetGalleryPageState extends ConsumerState<WidgetGalleryPage> {
       countdowns: ref.watch(countdownsProvider).value ?? const [],
       tasks: ref.watch(tasksProvider).value ?? const [],
       reminders: ref.watch(remindersProvider).value ?? const [],
+      defaultTheme: ref.watch(defaultThemeProvider),
     );
     return Scaffold(
       backgroundColor: Colors.transparent,

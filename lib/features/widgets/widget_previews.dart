@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/event_theme/event_background.dart';
+import '../../core/event_theme/event_theme_providers.dart';
 import '../../core/format.dart';
+import '../../domain/event_theme/event_theme.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/emoji.dart';
 import '../../core/widgets_sync/widget_catalog.dart';
@@ -44,9 +47,13 @@ class WidgetPreviewData {
     this.openTasks = const [],
     this.doneToday = 0,
     this.reminder,
+    this.countdownTheme,
   });
 
   final DateTime now;
+
+  /// Event theme of [countdown], drawn behind the countdown widgets.
+  final EventTheme? countdownTheme;
   final Countdown? countdown;
   final List<Task> openTasks;
   final int doneToday;
@@ -57,6 +64,7 @@ class WidgetPreviewData {
     required List<Countdown> countdowns,
     required List<TaskWithSubtasks> tasks,
     required List<Reminder> reminders,
+    String defaultTheme = themeAuto,
   }) {
     final today = dateOnly(now);
     final cds =
@@ -99,6 +107,9 @@ class WidgetPreviewData {
       openTasks: open,
       doneToday: done,
       reminder: next.firstOrNull,
+      countdownTheme: cds.isEmpty
+          ? null
+          : themeForCountdown(cds.first, defaultTheme),
     );
   }
 }
@@ -136,26 +147,40 @@ class WidgetPreview extends StatelessWidget {
       _ => const SizedBox.shrink(),
     };
     final gradient = spec.androidName.startsWith('Countdown');
+    final themed = gradient && data.countdownTheme != null;
+    final card = Container(
+      width: size.width,
+      height: size.height,
+      padding: EdgeInsets.all(spec.androidName == 'QuickAddWidget' ? 8 : 14),
+      decoration: BoxDecoration(
+        color: gradient ? null : _bg,
+        gradient: gradient && !themed ? _gradient : null,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: DefaultTextStyle(
+        style: TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          color: _text,
+          fontSize: 13,
+        ),
+        child: body,
+      ),
+    );
     return Semantics(
       label: 'Xem trước widget ${spec.title}',
-      child: Container(
-        width: size.width,
-        height: size.height,
-        padding: EdgeInsets.all(spec.androidName == 'QuickAddWidget' ? 8 : 14),
-        decoration: BoxDecoration(
-          color: gradient ? null : _bg,
-          gradient: gradient ? _gradient : null,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: DefaultTextStyle(
-          style: TextStyle(
-            fontFamily: AppTheme.fontFamily,
-            color: _text,
-            fontSize: 13,
-          ),
-          child: body,
-        ),
-      ),
+      child: themed
+          ? SizedBox(
+              width: size.width,
+              height: size.height,
+              child: EventBackground(
+                theme: data.countdownTheme,
+                phase: phaseFor(data.countdown!.targetAt, data.now),
+                profile: MotionProfile.still,
+                radius: BorderRadius.circular(24),
+                child: card,
+              ),
+            )
+          : card,
     );
   }
 }

@@ -12,6 +12,7 @@ import 'package:moment/core/notifications/notification_sync.dart';
 import 'package:moment/domain/notifications/notification_planner.dart';
 import 'package:moment/core/settings/settings_providers.dart';
 import 'package:moment/core/ticker.dart';
+import 'package:moment/core/widgets_sync/widget_art.dart';
 import 'package:moment/core/widgets_sync/widget_sync.dart';
 import 'package:moment/data/db/app_database.dart';
 import 'package:moment/data/providers.dart';
@@ -55,6 +56,7 @@ Future<TestApp> pumpApp(
         FakeNotificationPlatform(),
       ),
       widgetSinkProvider.overrideWithValue(FakeWidgetSink()),
+      widgetArtRendererProvider.overrideWithValue(const NoWidgetArtRenderer()),
       databaseProvider.overrideWithValue(db),
       clockProvider.overrideWithValue(() => testNow),
       minuteTickProvider.overrideWith((ref) => Stream.value(testNow)),

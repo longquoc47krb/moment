@@ -13,7 +13,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-data class CountdownItem(val id: Int, val title: String, val targetMs: Long, val pinned: Boolean)
+data class CountdownItem(
+    val id: Int, val title: String, val targetMs: Long, val pinned: Boolean,
+    /** Base name of the artwork Flutter rendered for this event's theme, if any. */
+    val art: String? = null, val frames: Int = 1,
+)
 data class TaskItem(val id: Int, val title: String, val dueMs: Long?, val hasTime: Boolean, val done: Boolean)
 data class ReminderItem(val id: Int, val title: String, val atMs: Long, val loc: String?)
 data class DayItem(
@@ -40,7 +44,10 @@ class Snapshot(root: JSONObject) {
         val c = root.getJSONArray("countdowns")
         countdowns = (0 until c.length()).map {
             val o = c.getJSONObject(it)
-            CountdownItem(o.getInt("id"), o.getString("title"), o.getLong("targetMs"), o.optBoolean("pinned"))
+            CountdownItem(
+                o.getInt("id"), o.getString("title"), o.getLong("targetMs"), o.optBoolean("pinned"),
+                o.str("art"), o.optInt("frames", 1),
+            )
         }
         val t = root.getJSONArray("tasks")
         tasks = (0 until t.length()).map {

@@ -14,6 +14,9 @@ import '../clock.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/notification_sync.dart';
 import '../settings/settings_providers.dart';
+import '../event_theme/event_theme_providers.dart';
+import '../../domain/event_theme/event_theme.dart';
+import 'widget_art.dart';
 import 'widget_catalog.dart';
 import 'widget_snapshot.dart';
 
@@ -43,16 +46,25 @@ final widgetSinkProvider = Provider<WidgetSink>(
   (ref) => const HomeWidgetSink(),
 );
 
+final widgetArtRendererProvider = Provider<WidgetArtRenderer>(
+  (ref) => const FileWidgetArtRenderer(),
+);
+
 /// Reads the database and publishes a fresh snapshot.
+///
+/// Artwork is only *referenced* here (the files are written by the app's main
+/// isolate), so a checkbox tapped from a widget keeps the themed background.
 Future<void> syncWidgetsFromDb({
   required AppDatabase db,
   required WidgetSink sink,
   required bool officialHolidays,
   required bool traditionalHolidays,
+  WidgetArtSettings? art,
   DateTime? now,
 }) async {
   await sink.publish(
     buildWidgetSnapshot(
+      art: art,
       now: now ?? DateTime.now(),
       countdowns: await DriftCountdownRepository(db).watchAll().first,
       tasks: await DriftTaskRepository(db).watchAll().first,
@@ -74,6 +86,11 @@ final widgetSyncProvider = Provider<void>((ref) {
   final traditional = ref.watch(traditionalHolidaysProvider);
   final sink = ref.watch(widgetSinkProvider);
   final clock = ref.watch(clockProvider);
+  final art = WidgetArtSettings(
+    defaultTheme: ref.watch(defaultThemeProvider),
+    animated: ref.watch(animationsEnabledProvider),
+  );
+  final renderer = ref.watch(widgetArtRendererProvider);
 
   if (!countdowns.hasValue ||
       !tasks.hasValue ||
@@ -83,8 +100,19 @@ final widgetSyncProvider = Provider<void>((ref) {
   }
   final timer = Timer(const Duration(milliseconds: 600), () async {
     try {
+      // A failed render must never stop the data from reaching the widgets.
+      try {
+        await renderer.sync(
+          widgetCountdowns(countdowns.requireValue, dateOnlyOf(clock())),
+          clock(),
+          art,
+        );
+      } catch (e) {
+        debugPrint('Widget artwork failed: $e');
+      }
       await sink.publish(
         buildWidgetSnapshot(
+          art: art,
           now: clock(),
           countdowns: countdowns.requireValue,
           tasks: tasks.requireValue,
@@ -100,6 +128,8 @@ final widgetSyncProvider = Provider<void>((ref) {
   });
   ref.onDispose(timer.cancel);
 });
+
+DateTime dateOnlyOf(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Route for a `moment://…` link carried by a widget tap, or null.
 String? routeFromWidgetUri(Uri? uri) {
@@ -147,6 +177,10 @@ Future<void> widgetBackgroundCallback(Uri? uri) async {
       sink: const HomeWidgetSink(),
       officialHolidays: prefs.getBool('holidays_official') ?? true,
       traditionalHolidays: prefs.getBool('holidays_traditional') ?? true,
+      art: WidgetArtSettings(
+        defaultTheme: prefs.getString('event_default_theme') ?? themeAuto,
+        animated: prefs.getBool('event_anim_enabled') ?? true,
+      ),
     );
     await LocalNotificationService.instance.init();
     await syncNotificationsFromDb(

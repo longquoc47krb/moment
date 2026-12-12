@@ -68,8 +68,34 @@ abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
         v.setTextViewText(R.id.number, if (days == 0L) "Hôm nay" else days.toString())
         v.setTextViewText(R.id.unit, if (days == 0L) "" else "ngày")
         v.setTextViewText(R.id.date, if (wide) fmtDate(item.targetMs) else "")
+        applyArt(ctx, v, item)
         v.openOnTap(ctx, R.id.root, "moment://countdown/${item.id}")
         return v
+    }
+
+    /** Shows the pre-rendered event theme; falls back to the gradient if the files are missing. */
+    private fun applyArt(ctx: Context, v: RemoteViews, item: CountdownItem) {
+        val art = item.art ?: return
+        val night = (ctx.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val frames = (0 until item.frames.coerceIn(1, 3)).mapNotNull { f ->
+            val file = java.io.File(
+                ctx.filesDir,
+                "widget_art/${art}_${if (wide) "w" else "s"}_${if (night) "d" else "l"}_$f.png",
+            )
+            if (!file.exists()) null else android.graphics.BitmapFactory.decodeFile(file.path)
+        }
+        if (frames.isEmpty()) return
+        v.setInt(R.id.root, "setBackgroundResource", 0)
+        if (frames.size == 1) {
+            v.setImageViewBitmap(R.id.bg_static, frames[0])
+            v.setViewVisibility(R.id.bg_static, android.view.View.VISIBLE)
+        } else {
+            val ids = intArrayOf(R.id.bg_f0, R.id.bg_f1, R.id.bg_f2)
+            frames.forEachIndexed { i, b -> v.setImageViewBitmap(ids[i], b) }
+            v.setViewVisibility(R.id.bg_flip, android.view.View.VISIBLE)
+        }
     }
 }
 

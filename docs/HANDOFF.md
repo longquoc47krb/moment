@@ -97,6 +97,12 @@ thật do RemoteViews dựng. Golden: `test/goldens/16_widgets_light.png`,
 `previewLayout` vốn chỉ hiện layout rỗng): `res/drawable-nodpi/w_preview_*.png`, sinh bằng
 `flutter test tool/generate_widget_previews_test.dart` (chữ giữ chỗ trung tính, bảng màu sáng).
 Chạy lại lệnh này khi đổi giao diện widget. Chưa xem trong bộ chọn thật của ColorOS.
+**Nền theme cho widget đếm ngược (small/wide)**: `lib/core/widgets_sync/widget_art.dart` vẽ sẵn
+PNG theo theme (2 cỡ × sáng/tối × 1 hoặc 3 khung) vào `files/widget_art/c<id>_<s|w>_<l|d>_<n>.png`;
+snapshot mang `art`/`frames`; Kotlin (`CountdownWidget.applyArt`) hiện ảnh tĩnh hoặc `ViewFlipper`
+3 khung chuyển mờ mỗi 5 s (launcher tự chạy, app không thức). Chỉ vẽ lại khi theme/phase/cài đặt đổi
+(sidecar `.stamp`); phase chỉ cập nhật khi app đồng bộ (mở app/đổi dữ liệu). Thiếu file → quay về
+gradient. Test: `test/widget_art_test.dart`. Widget khác (all-in-one…) chưa có nền theme.
 Hạn chế: chỉ widget đếm ngược cấu hình theo từng instance; widget lịch tháng chưa
 chuyển tháng; widget **chưa có nền theo theme sự kiện**.
 

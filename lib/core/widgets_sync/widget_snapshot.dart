@@ -1,4 +1,5 @@
 import '../../domain/entities/entities.dart';
+import 'widget_art.dart';
 import '../../domain/holidays.dart';
 import '../../domain/lunar/lunar_calendar.dart';
 import '../../domain/queries.dart';
@@ -18,6 +19,14 @@ const int _maxReminders = 15;
 /// only filters/formats it against the current time; every lunar or
 /// recurrence computation happens here so the widgets never need Flutter to
 /// be running.
+/// The countdowns widgets show: not archived, not past, pinned first then soonest.
+List<Countdown> widgetCountdowns(List<Countdown> all, DateTime today) =>
+    all.where((c) => !c.isArchived && !c.targetAt.isBefore(today)).toList()
+      ..sort((a, b) {
+        if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
+        return a.targetAt.compareTo(b.targetAt);
+      });
+
 Map<String, Object?> buildWidgetSnapshot({
   required DateTime now,
   required List<Countdown> countdowns,
@@ -26,17 +35,11 @@ Map<String, Object?> buildWidgetSnapshot({
   required List<PersonalCalendarEvent> events,
   bool officialHolidays = true,
   bool traditionalHolidays = true,
+  WidgetArtSettings? art,
 }) {
   final today = dateOnly(now);
 
-  final cds =
-      countdowns
-          .where((c) => !c.isArchived && !c.targetAt.isBefore(today))
-          .toList()
-        ..sort((a, b) {
-          if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
-          return a.targetAt.compareTo(b.targetAt);
-        });
+  final cds = widgetCountdowns(countdowns, today);
 
   final open =
       tasks
@@ -114,12 +117,18 @@ Map<String, Object?> buildWidgetSnapshot({
     'v': 1,
     'generatedMs': now.millisecondsSinceEpoch,
     'countdowns': [
-      for (final c in cds.take(_maxCountdowns))
+      for (final (i, c) in cds.take(_maxCountdowns).indexed)
         {
           'id': c.id,
           'title': c.title,
           'targetMs': c.targetAt.millisecondsSinceEpoch,
           'pinned': c.isPinned,
+          if (art != null &&
+              i < widgetArtMax &&
+              widgetArtId(c, art) != null) ...{
+            'art': widgetArtId(c, art),
+            'frames': art.frames,
+          },
         },
     ],
     'pending': open.length,
