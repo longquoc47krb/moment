@@ -95,24 +95,7 @@ class CountdownBackground extends ConsumerWidget {
               scrim: hasImage ? BackgroundScrim.none : scrim,
             ),
           ),
-          if (glass &&
-              theme.scenes.contains(SceneKind.liquidGlass) &&
-              LiquidGlassProgram.supported)
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: LiquidGlassLayer(
-                  radius: (radius - 8).clamp(8, 40),
-                  style: const LiquidGlassStyle(
-                    blur: 1.5,
-                    refractionHeight: 14,
-                    refractionAmount: 22,
-                    saturation: 1.15,
-                    brightness: 0.12,
-                  ),
-                ),
-              ),
-            ),
+          if (glass) ThemeGlassPane(theme: theme, radius: radius),
           child,
         ],
       ),

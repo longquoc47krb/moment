@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/event_theme/event_background.dart';
 import '../../core/event_theme/event_theme_providers.dart';
+import '../../core/glass/liquid_glass_layer.dart';
 import '../../core/theme/moment_tokens.dart';
 import '../../core/widgets/forms.dart';
 import '../../domain/event_theme/event_theme.dart';
@@ -166,19 +167,24 @@ class _EditorState extends ConsumerState<BackgroundEffectsEditor> {
             phase: phase,
             profile: profile,
             radius: BorderRadius.circular(MomentDims.cardRadius),
-            child: Padding(
-              padding: const EdgeInsets.all(MomentDims.md),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  theme.name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+            child: Stack(
+              children: [
+                ThemeGlassPane(theme: theme, radius: MomentDims.cardRadius),
+                Padding(
+                  padding: const EdgeInsets.all(MomentDims.md),
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text(
+                      theme.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -300,29 +306,36 @@ class _ThemeCard extends StatelessWidget {
             profile: MotionProfile.still,
             scrim: BackgroundScrim.none,
             radius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (badge != null)
-                    Icon(badge, color: Colors.white, size: 18)
-                  else
-                    const SizedBox(height: 18),
-                  const Spacer(),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      shadows: [Shadow(blurRadius: 4, color: Colors.black54)],
-                    ),
+            child: Stack(
+              children: [
+                ThemeGlassPane(theme: theme, radius: 16),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (badge != null)
+                        Icon(badge, color: Colors.white, size: 18)
+                      else
+                        const SizedBox(height: 18),
+                      const Spacer(),
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          shadows: [
+                            Shadow(blurRadius: 4, color: Colors.black54),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
