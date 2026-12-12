@@ -22,6 +22,7 @@ uniform float uDensity;    // device pixel ratio
 uniform vec2 uLight;       // unit vector the light comes from
 uniform float uDark;       // 0 light glass, 1 dark glass
 uniform vec4 uTint;        // rgb + strength
+uniform float uRadiusBottom; // corner radius of the lower corners (px)
 uniform sampler2D uTexture;
 
 out vec4 fragColor;
@@ -49,13 +50,15 @@ vec3 seen(vec2 p) {
   return texture(uTexture, q).rgb;
 }
 
-float radiusAt() { return min(uRadius, min(uSize.x, uSize.y) * 0.5); }
+float radiusAt(float y) {
+  return min(y < 0.0 ? uRadius : uRadiusBottom, min(uSize.x, uSize.y) * 0.5);
+}
 
 void main() {
   vec2 coord = FlutterFragCoord().xy;
   vec2 halfSize = uSize * 0.5;
   vec2 p0 = coord - halfSize;
-  float r = radiusAt();
+  float r = radiusAt(p0.y);
   vec2 q = abs(p0) - halfSize + r;
   float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 

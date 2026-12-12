@@ -220,45 +220,54 @@ class GlassBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     const radius = BorderRadius.vertical(top: Radius.circular(28));
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Material(
-          color: p.surface.withValues(alpha: 0.92),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              MomentDims.screenPadding,
-              MomentDims.sm,
-              MomentDims.screenPadding,
-              MomentDims.screenPadding +
-                  MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: p.textSecondary.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
+    // Real refraction where the engine supports it; otherwise the frosted blur.
+    final liquid = LiquidGlassProgram.supported;
+    final sheet = Material(
+      color: p.surface.withValues(alpha: liquid ? 0.3 : 0.92),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          MomentDims.screenPadding,
+          MomentDims.sm,
+          MomentDims.screenPadding,
+          MomentDims.screenPadding + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: p.textSecondary.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  const SizedBox(height: MomentDims.md),
-                  Text(title, style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: MomentDims.md),
-                  child,
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: MomentDims.md),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: MomentDims.md),
+              child,
+            ],
           ),
         ),
       ),
+    );
+    return ClipRRect(
+      borderRadius: radius,
+      child: liquid
+          ? Stack(
+              children: [
+                const LiquidGlassLayer(radius: 28, bottomRadius: 0),
+                sheet,
+              ],
+            )
+          : BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: sheet,
+            ),
     );
   }
 }

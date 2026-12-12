@@ -81,10 +81,14 @@ class LiquidGlassLayer extends StatefulWidget {
   const LiquidGlassLayer({
     super.key,
     required this.radius,
+    this.bottomRadius,
     this.style = LiquidGlassStyle.regular,
   });
 
   final double radius;
+
+  /// Radius of the lower corners; defaults to [radius]. 0 for a bottom sheet.
+  final double? bottomRadius;
   final LiquidGlassStyle style;
 
   @override
@@ -137,6 +141,7 @@ class _LiquidGlassLayerState extends State<LiquidGlassLayer> {
     f(tint == null ? 0 : tint.g);
     f(tint == null ? 0 : tint.b);
     f(tint == null ? 0 : tint.a * 0.85);
+    f((widget.bottomRadius ?? widget.radius) * dpr);
     return ui.ImageFilter.compose(
       outer: ui.ImageFilter.shader(shader),
       inner: ui.ImageFilter.blur(
@@ -153,7 +158,10 @@ class _LiquidGlassLayerState extends State<LiquidGlassLayer> {
     return Positioned.fill(
       child: IgnorePointer(
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(widget.radius),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(widget.radius),
+            bottom: Radius.circular(widget.bottomRadius ?? widget.radius),
+          ),
           child: BackdropFilter(
             filter: shaderFilter ?? ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: const SizedBox.expand(),

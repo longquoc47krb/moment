@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../glass/liquid_glass_layer.dart';
+
 import '../theme/moment_tokens.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -123,11 +125,14 @@ class MomentFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tinted Liquid Glass (Vitro `Glass.Regular.tint`) where the engine
+    // supports it: the list scrolling under the button refracts through it.
+    final liquid = LiquidGlassProgram.supported;
     return Tooltip(
       message: tooltip,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: MomentColors.primaryGradient,
+          gradient: liquid ? null : MomentColors.primaryGradient,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
@@ -137,16 +142,39 @@ class MomentFab extends StatelessWidget {
             ),
           ],
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: const SizedBox.square(
-              dimension: 56,
-              child: Icon(Icons.add_rounded, color: Colors.white, size: 28),
-            ),
+        child: SizedBox.square(
+          dimension: 56,
+          child: Stack(
+            children: [
+              if (liquid)
+                LiquidGlassLayer(
+                  radius: 28,
+                  style: LiquidGlassStyle(
+                    blur: 2.5,
+                    refractionHeight: 12,
+                    refractionAmount: 18,
+                    saturation: 1.2,
+                    brightness: 0.2,
+                    tint: MomentColors.primary.withValues(alpha: 0.78),
+                  ),
+                ),
+              Material(
+                type: MaterialType.transparency,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onPressed,
+                  child: const SizedBox.square(
+                    dimension: 56,
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -569,8 +569,18 @@ class ThemePainter extends CustomPainter {
       final x = ((i * 0.55 + t * 0.0025) % 1.0) * span - iw;
       final path = Path()
         ..moveTo(x, horizon + 1)
-        ..quadraticBezierTo(x + iw * 0.3, horizon - iw * 0.2, x + iw * 0.55, horizon - iw * 0.09)
-        ..quadraticBezierTo(x + iw * 0.8, horizon - iw * 0.16, x + iw, horizon + 1)
+        ..quadraticBezierTo(
+          x + iw * 0.3,
+          horizon - iw * 0.2,
+          x + iw * 0.55,
+          horizon - iw * 0.09,
+        )
+        ..quadraticBezierTo(
+          x + iw * 0.8,
+          horizon - iw * 0.16,
+          x + iw,
+          horizon + 1,
+        )
         ..close();
       canvas.drawPath(
         path,
@@ -672,34 +682,57 @@ class ThemePainter extends CustomPainter {
     // Fuselage: long capsule, tapered tail, rounded nose.
     final body = Path()
       ..moveTo(p(-62, -3).dx, p(-62, -3).dy)
-      ..quadraticBezierTo(p(-50, -11).dx, p(-50, -11).dy, p(-30, -11).dx, p(-30, -11).dy)
+      ..quadraticBezierTo(
+        p(-50, -11).dx,
+        p(-50, -11).dy,
+        p(-30, -11).dx,
+        p(-30, -11).dy,
+      )
       ..lineTo(p(22, -11).dx, p(22, -11).dy)
-      ..quadraticBezierTo(p(42, -10).dx, p(42, -10).dy, p(42, 1).dx, p(42, 1).dy)
-      ..quadraticBezierTo(p(40, 11).dx, p(40, 11).dy, p(20, 11).dx, p(20, 11).dy)
+      ..quadraticBezierTo(
+        p(42, -10).dx,
+        p(42, -10).dy,
+        p(42, 1).dx,
+        p(42, 1).dy,
+      )
+      ..quadraticBezierTo(
+        p(40, 11).dx,
+        p(40, 11).dy,
+        p(20, 11).dx,
+        p(20, 11).dy,
+      )
       ..lineTo(p(-32, 11).dx, p(-32, 11).dy)
-      ..quadraticBezierTo(p(-52, 9).dx, p(-52, 9).dy, p(-62, 3).dx, p(-62, 3).dy)
+      ..quadraticBezierTo(
+        p(-52, 9).dx,
+        p(-52, 9).dy,
+        p(-62, 3).dx,
+        p(-62, 3).dy,
+      )
       ..close();
     canvas.drawPath(
       body,
       Paint()
-        ..shader = ui.Gradient.linear(p(0, -11), p(0, 11), const [
-          Color(0xFFFFFFFF),
-          Color(0xFFE3ECF8),
-          Color(0xFFB9CAE3),
-        ], const [0, 0.6, 1]),
+        ..shader = ui.Gradient.linear(
+          p(0, -11),
+          p(0, 11),
+          const [Color(0xFFFFFFFF), Color(0xFFE3ECF8), Color(0xFFB9CAE3)],
+          const [0, 0.6, 1],
+        ),
     );
     // Blue cheat line along the belly.
-    canvas.drawRect(
-      Rect.fromPoints(p(-48, 4), p(36, 6.2)),
-      accent,
-    );
+    canvas.drawRect(Rect.fromPoints(p(-48, 4), p(36, 6.2)), accent);
     // Cockpit + passenger windows.
     final win = Paint()..color = const Color(0xFF27456E);
     canvas.drawPath(
       Path()
         ..moveTo(p(30, -6).dx, p(30, -6).dy)
         ..lineTo(p(38, -6).dx, p(38, -6).dy)
-        ..quadraticBezierTo(p(40, -3).dx, p(40, -3).dy, p(38, -1.5).dx, p(38, -1.5).dy)
+        ..quadraticBezierTo(
+          p(40, -3).dx,
+          p(40, -3).dy,
+          p(38, -1.5).dx,
+          p(38, -1.5).dy,
+        )
         ..lineTo(p(30, -1.5).dx, p(30, -1.5).dy)
         ..close(),
       win,
@@ -707,7 +740,11 @@ class ThemePainter extends CustomPainter {
     for (var i = 0; i < 14; i++) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: p(-40 + i * 4.6, -3), width: 2.4 * u, height: 3.2 * u),
+          Rect.fromCenter(
+            center: p(-40 + i * 4.6, -3),
+            width: 2.4 * u,
+            height: 3.2 * u,
+          ),
           Radius.circular(u),
         ),
         win,
@@ -739,7 +776,11 @@ class ThemePainter extends CustomPainter {
       ),
       Paint()..color = const Color(0xFFD5DFEE),
     );
-    canvas.drawCircle(p(2.6, 15), 3.1 * u, Paint()..color = const Color(0xFF6C7F9E));
+    canvas.drawCircle(
+      p(2.6, 15),
+      3.1 * u,
+      Paint()..color = const Color(0xFF6C7F9E),
+    );
     // Light sweep on the fuselage.
     canvas.drawRect(
       Rect.fromPoints(p(-20, -11), p(-8, 0)),
