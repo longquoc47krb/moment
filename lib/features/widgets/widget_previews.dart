@@ -221,7 +221,7 @@ class _CountdownBody extends StatelessWidget {
                   big,
                   maxLines: 1,
                   style: _s(
-                    days > 0 ? 72 : 30,
+                    days > 0 ? 110 : 30,
                     color: Colors.white,
                     bold: true,
                   ).copyWith(fontWeight: FontWeight.w900),
@@ -265,7 +265,7 @@ class _CountdownBody extends StatelessWidget {
                       big,
                       maxLines: 1,
                       style: _s(
-                        days > 0 ? 64 : 26,
+                        days > 0 ? 96 : 26,
                         color: Colors.white,
                         bold: true,
                       ).copyWith(fontWeight: FontWeight.w900),
@@ -366,7 +366,7 @@ class _TodoSmall extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('${open.length}', style: _s(38, color: _primary, bold: true)),
+            Text('${open.length}', style: _s(54, color: _primary, bold: true)),
             const SizedBox(width: 6),
             Flexible(
               child: Padding(
@@ -595,7 +595,7 @@ class _LunarSmall extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(LunarCalendar.weekdayName(now), style: _s(14, color: _text2)),
-        Text('${now.day}', style: _s(44, color: _primary, bold: true)),
+        Text('${now.day}', style: _s(64, color: _primary, bold: true)),
         Text(lunarShort(l), style: _s(17, bold: true)),
         Text(LunarCalendar.yearCanChi(l.year), style: _s(13, color: _text2)),
       ],
@@ -617,7 +617,7 @@ class _LunarMedium extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(LunarCalendar.weekdayName(now), style: _s(14, color: _text2)),
-            Text('${now.day}', style: _s(52, color: _primary, bold: true)),
+            Text('${now.day}', style: _s(72, color: _primary, bold: true)),
             Text(
               'Tháng ${now.month}/${now.year}',
               style: _s(13, color: _text2),

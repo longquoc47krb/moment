@@ -3,7 +3,7 @@
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Công việc" android:textSize="14sp" android:textColor="@color/w_text2" />
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
-      <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="38sp" android:textStyle="bold" android:textColor="@color/w_primary" />
+      <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="54sp" android:textStyle="bold" android:textColor="@color/w_primary" />
       <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:id="@+id/count_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:textSize="14sp" android:textColor="@color/w_text2" />
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
