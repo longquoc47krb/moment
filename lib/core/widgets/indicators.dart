@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/entities.dart';
@@ -29,12 +31,13 @@ class ProgressRing extends StatelessWidget {
           alignment: Alignment.center,
           fit: StackFit.expand,
           children: [
-            CircularProgressIndicator(
-              value: value.clamp(0, 1),
-              strokeWidth: 6,
-              strokeCap: StrokeCap.round,
-              backgroundColor: color.withValues(alpha: 0.15),
-              color: color,
+            CustomPaint(
+              painter: _GradientRingPainter(
+                value: value.clamp(0, 1),
+                color: color,
+                // The default accent gets the Blaugrana blue-to-red sweep.
+                gradient: color == MomentColors.primary,
+              ),
             ),
             Center(
               child: Text(
@@ -131,4 +134,51 @@ class TaskCheckbox extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GradientRingPainter extends CustomPainter {
+  _GradientRingPainter({
+    required this.value,
+    required this.color,
+    required this.gradient,
+  });
+  final double value;
+  final Color color;
+  final bool gradient;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 6.0;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    canvas.drawArc(
+      rect,
+      0,
+      math.pi * 2,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = color.withValues(alpha: 0.18),
+    );
+    if (value <= 0) return;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    if (gradient) {
+      paint.shader = SweepGradient(
+        startAngle: -math.pi / 2,
+        endAngle: -math.pi / 2 + math.pi * 2,
+        colors: const [MomentColors.electric, MomentColors.pink],
+        transform: const GradientRotation(-math.pi / 2),
+      ).createShader(rect);
+    } else {
+      paint.color = color;
+    }
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2 * value, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(_GradientRingPainter old) =>
+      old.value != value || old.color != color || old.gradient != gradient;
 }

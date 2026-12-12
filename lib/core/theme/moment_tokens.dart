@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// Brand colors (identical in light and dark).
+/// Brand colors: Aurora Blaugrana (identical in light and dark).
 abstract final class MomentColors {
-  // Aurora palette.
-  static const deepNight = Color(0xFF11152B);
-  static const violet = Color(0xFF493B9E);
-  static const blue = Color(0xFF536BE5);
-  static const cyan = Color(0xFF39BFD1);
-  static const lavender = Color(0xFF8C72D9);
+  static const deepBlau = Color(0xFF071B4A);
+  static const midnight = Color(0xFF0B1230);
+  static const garnet = Color(0xFFA50044);
+  static const electric = Color(0xFF1657B8);
+  static const pink = Color(0xFFE52B70);
+  static const cyan = Color(0xFF55DDF5);
 
-  /// Aurora accent: green (deep enough for white text on buttons).
-  static const accent = Color(0xFF16A571);
-  static const accentGlow = Color(0xFF4FE3B0);
-
-  static const primary = accent;
-  static const secondary = lavender;
+  /// Accent for text, icons and selected states (pink reads on navy; garnet
+  /// is too dark there).
+  static const primary = pink;
+  static const secondary = cyan;
   static const mint = Color(0xFF79CEB5);
   static const danger = Color(0xFFF07883);
   static const warning = Color(0xFFF3B75F);
@@ -27,22 +25,17 @@ abstract final class MomentColors {
   static const personalEvent = secondary;
   static const task = mint;
 
+  /// Electric Blue to Garnet Red: primary buttons, selected states.
   static const primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF34C98F), primary],
+    colors: [electric, garnet],
   );
 
-  /// Violet → blue → cyan: the Aurora signature.
-  static const auroraGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [lavender, blue, cyan],
-  );
   static const heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [lavender, blue, cyan],
+    colors: [electric, Color(0xFF6A2A9A), garnet],
   );
 }
 
@@ -93,25 +86,25 @@ class MomentPalette extends ThemeExtension<MomentPalette> {
   final Color shadow;
 
   static const light = MomentPalette(
-    background: Color(0xFFF6F4FF),
-    backgroundTint: Color(0xFFE5E0FB),
+    background: Color(0xFFF3F5FF),
+    backgroundTint: Color(0xFFE2E7FB),
     surface: Color(0xFFFFFFFF),
     glass: Color(0xB8FFFFFF),
     border: Color(0x99FFFFFF),
-    textPrimary: Color(0xFF161B3A),
-    textSecondary: Color(0xFF7C7FA6),
-    shadow: Color(0x22493B9E),
+    textPrimary: Color(0xFF0B1230),
+    textSecondary: Color(0xFF5F6C8C),
+    shadow: Color(0x221657B8),
   );
 
   static const dark = MomentPalette(
-    background: MomentColors.deepNight,
-    backgroundTint: Color(0xFF221D58),
-    surface: Color(0xFF1A1F42),
-    glass: Color(0x991A1F42),
-    border: Color(0x24FFFFFF),
-    textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFFADA8D6),
-    shadow: Color(0x40000000),
+    background: MomentColors.deepBlau,
+    backgroundTint: MomentColors.midnight,
+    surface: Color(0xFF0E1D4F),
+    glass: Color(0x99101C48),
+    border: Color(0x2455DDF5),
+    textPrimary: Color(0xFFF7F8FF),
+    textSecondary: Color(0xFFAAB8D0),
+    shadow: Color(0x55000000),
   );
 
   @override

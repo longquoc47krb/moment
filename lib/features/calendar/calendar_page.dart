@@ -386,59 +386,70 @@ class _DayCell extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Opacity(
           opacity: dim,
-          child: Container(
-            height: 62,
-            margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              gradient: isSelected ? MomentColors.primaryGradient : null,
-              borderRadius: BorderRadius.circular(14),
-              border: isToday && !isSelected
-                  ? Border.all(color: MomentColors.primary, width: 1.6)
-                  : null,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  bigText,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: bigColor,
-                  ),
-                ),
-                Text(
-                  smallText,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: special ? FontWeight.w700 : FontWeight.w400,
-                    color: isSelected
-                        ? Colors.white70
-                        : special
-                        ? MomentColors.holiday
-                        : p.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                SizedBox(
-                  height: 5,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      for (final c in dots.take(3))
-                        Container(
-                          width: 5,
-                          height: 5,
-                          margin: const EdgeInsets.symmetric(horizontal: 1),
-                          decoration: BoxDecoration(
-                            color: isSelected ? Colors.white : c,
-                            shape: BoxShape.circle,
-                          ),
+          child: Center(
+            child: Container(
+              width: 58,
+              height: 58,
+              margin: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: isSelected ? MomentColors.garnet : null,
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: MomentColors.pink.withValues(alpha: 0.45),
+                          blurRadius: 14,
                         ),
-                    ],
+                      ]
+                    : null,
+                shape: BoxShape.circle,
+                border: isToday && !isSelected
+                    ? Border.all(color: MomentColors.primary, width: 1.6)
+                    : null,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    bigText,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: bigColor,
+                    ),
                   ),
-                ),
-              ],
+                  Text(
+                    smallText,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: special ? FontWeight.w700 : FontWeight.w400,
+                      color: isSelected
+                          ? Colors.white70
+                          : special
+                          ? MomentColors.holiday
+                          : p.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  SizedBox(
+                    height: 5,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final c in dots.take(3))
+                          Container(
+                            width: 5,
+                            height: 5,
+                            margin: const EdgeInsets.symmetric(horizontal: 1),
+                            decoration: BoxDecoration(
+                              color: isSelected ? Colors.white : c,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

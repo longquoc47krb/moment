@@ -89,10 +89,19 @@ class GlassCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: spec.borderTop),
-            Colors.white.withValues(alpha: spec.borderBottom),
-          ],
+          colors: dark
+              ? [
+                  Color.lerp(
+                    MomentColors.cyan,
+                    Colors.white,
+                    0.5,
+                  )!.withValues(alpha: spec.borderTop),
+                  MomentColors.garnet.withValues(alpha: 0.55),
+                ]
+              : [
+                  Colors.white.withValues(alpha: spec.borderTop),
+                  Colors.white.withValues(alpha: spec.borderBottom),
+                ],
         ),
         boxShadow: [
           BoxShadow(
@@ -282,8 +291,8 @@ class GlassBottomSheet extends StatelessWidget {
   }
 }
 
-/// App-wide Aurora background: deep night (dark, default) or soft lavender
-/// (light) with layered violet, blue, green and cyan light. The light drifts
+/// App-wide Aurora Blaugrana background: Deep Blau into Midnight Navy with
+/// drifting blue, violet and garnet light ribbons and a few particles. The light drifts
 /// slowly ("dynamic" motion) unless animation is off, the system asks for
 /// reduced motion or power saving is on; then one still frame is painted.
 class MomentBackground extends ConsumerStatefulWidget {
@@ -342,41 +351,104 @@ class _AuroraPainter extends CustomPainter {
   final Color base;
   final BackgroundClock? clock;
 
+  static const _violet = Color(0xFF6A2A9A);
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = base);
+    // Dark navy base (Deep Blau into Midnight) keeps text readable.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? [base, MomentColors.midnight]
+              : [base, const Color(0xFFE9ECFB)],
+        ).createShader(rect),
+    );
     final t = clock?.seconds ?? 0;
-    final long = size.longestSide;
     final w = size.width, h = size.height;
     const glow = MomentAurora.glow;
-    void light(double x, double y, double r, Color color, double alpha, int i) {
-      // Slow drift: each light wanders on its own small ellipse.
-      final dx = math.sin(t * 0.12 + i * 1.9) * w * 0.07;
-      final dy = math.cos(t * 0.09 + i * 2.3) * h * 0.035;
-      final c = Offset(w * x + dx, h * y + dy);
-      canvas.drawRect(
-        rect,
+
+    // A ribbon is a soft ellipse of light, rotated and slowly drifting.
+    void ribbon(
+      double x,
+      double y,
+      double rx,
+      double ry,
+      double angle,
+      Color color,
+      double alpha,
+      int i,
+    ) {
+      final dx = math.sin(t * 0.10 + i * 1.9) * w * 0.08;
+      final dy = math.cos(t * 0.08 + i * 2.3) * h * 0.03;
+      final sway = math.sin(t * 0.06 + i) * 0.12;
+      canvas.save();
+      canvas.translate(w * x + dx, h * y + dy);
+      canvas.rotate(angle + sway);
+      canvas.scale(1, ry / rx);
+      canvas.drawCircle(
+        Offset.zero,
+        rx,
         Paint()
           ..shader = RadialGradient(
             colors: [
               color.withValues(alpha: (alpha * glow).clamp(0, 1)),
               color.withValues(alpha: 0),
             ],
-          ).createShader(Rect.fromCircle(center: c, radius: long * r)),
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: rx)),
       );
+      canvas.restore();
     }
 
+    final r = size.longestSide;
     if (dark) {
-      light(0.10, 0.04, 0.55, MomentColors.violet, 1.1, 0);
-      light(0.95, 0.26, 0.42, MomentColors.blue, 0.6, 1);
-      light(0.05, 0.62, 0.40, MomentColors.accentGlow, 0.38, 2);
-      light(0.90, 0.98, 0.38, MomentColors.cyan, 0.42, 3);
+      ribbon(
+        0.12,
+        0.10,
+        r * 0.60,
+        r * 0.17,
+        -0.45,
+        MomentColors.electric,
+        1.5,
+        0,
+      );
+      ribbon(0.85, 0.30, r * 0.55, r * 0.14, 0.50, _violet, 1.4, 1);
+      ribbon(0.20, 0.62, r * 0.55, r * 0.13, 0.40, MomentColors.garnet, 1.3, 2);
+      ribbon(0.90, 0.92, r * 0.50, r * 0.12, -0.40, MomentColors.pink, 0.7, 3);
     } else {
-      light(0.10, 0.03, 0.55, MomentColors.lavender, 0.62, 0);
-      light(0.98, 0.25, 0.42, MomentColors.cyan, 0.34, 1);
-      light(0.00, 0.70, 0.42, MomentColors.accentGlow, 0.3, 2);
-      light(0.92, 1.00, 0.35, MomentColors.lavender, 0.32, 3);
+      ribbon(
+        0.12,
+        0.08,
+        r * 0.60,
+        r * 0.16,
+        -0.45,
+        MomentColors.electric,
+        0.55,
+        0,
+      );
+      ribbon(0.88, 0.30, r * 0.55, r * 0.14, 0.50, _violet, 0.45, 1);
+      ribbon(0.15, 0.70, r * 0.55, r * 0.13, 0.40, MomentColors.pink, 0.4, 2);
+    }
+
+    // A few floating particles, only while the light is moving.
+    if (clock != null && dark) {
+      final p = Paint();
+      for (var i = 0; i < 10; i++) {
+        final rnd = math.Random(70 + i);
+        final x = (rnd.nextDouble() + t * 0.004 * (0.5 + rnd.nextDouble())) % 1;
+        final y = (rnd.nextDouble() - t * 0.006 * (0.5 + rnd.nextDouble())) % 1;
+        final tw = 0.5 + 0.5 * math.sin(t * 0.6 + i);
+        p.color = MomentColors.cyan.withValues(alpha: 0.10 + 0.22 * tw);
+        canvas.drawCircle(
+          Offset(x * w, y * h),
+          1.2 + rnd.nextDouble() * 1.4,
+          p,
+        );
+      }
     }
   }
 

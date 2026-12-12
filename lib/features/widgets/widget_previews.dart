@@ -20,7 +20,7 @@ import '../../domain/queries.dart';
 const Color _card = Color(0x14FFFFFF);
 const Color _text = Color(0xFFFFFFFF);
 const Color _text2 = Color(0xCCFFFFFF);
-const Color _primary = Color(0xFF7DF0C8);
+const Color _primary = Color(0xFFFF6FA3);
 const Color _danger = Color(0xFFFFA3AB);
 const _textShadow = [
   Shadow(color: Color(0x80000000), blurRadius: 6, offset: Offset(0, 1.5)),
@@ -28,14 +28,14 @@ const _textShadow = [
 const _wallpaper = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF493B9E), Color(0xFF2A3A8C), Color(0xFF0F6E78)],
+  colors: [Color(0xFF071B4A), Color(0xFF1657B8), Color(0xFFA50044)],
 );
 
 const _white70 = Color(0xB3FFFFFF);
 const _gradient = LinearGradient(
   begin: Alignment.topRight,
   end: Alignment.bottomLeft,
-  colors: [Color(0xFF7C9BF7), Color(0xFF5577EE), Color(0xFFA99AF4)],
+  colors: [Color(0xFF1657B8), Color(0xFF6A2A9A), Color(0xFFA50044)],
 );
 
 /// What the previews show: the user's own data, never invented samples.

@@ -5,7 +5,7 @@ const countdownGradients = <LinearGradient>[
   LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF8C72D9), Color(0xFF536BE5), Color(0xFF39BFD1)],
+    colors: [Color(0xFF1657B8), Color(0xFF6A2A9A), Color(0xFFA50044)],
   ),
   LinearGradient(
     begin: Alignment.topLeft,
@@ -42,26 +42,26 @@ const countdownGradients = <LinearGradient>[
     end: Alignment.bottomRight,
     colors: [Color(0xFFF9A8D4), Color(0xFFA99AF4)],
   ),
-  // Aurora palettes (appended, so saved indices stay valid).
+  // Aurora Blaugrana palettes (appended, so saved indices stay valid).
   LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF4FE3B0), Color(0xFF16A571), Color(0xFF39BFD1)],
+    colors: [Color(0xFF1657B8), Color(0xFFA50044)],
   ),
   LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF8C72D9), Color(0xFF493B9E)],
+    colors: [Color(0xFFA50044), Color(0xFFE52B70)],
   ),
   LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF536BE5), Color(0xFF39BFD1)],
+    colors: [Color(0xFF1657B8), Color(0xFF55DDF5)],
   ),
   LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF493B9E), Color(0xFF11152B)],
+    colors: [Color(0xFF071B4A), Color(0xFF0B1230)],
   ),
 ];
 
