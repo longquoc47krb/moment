@@ -16,7 +16,8 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
     final name = ref.read(sharedPrefsProvider).getString(_kThemeMode);
-    return ThemeMode.values.asNameMap()[name] ?? ThemeMode.light;
+    return ThemeMode.values.asNameMap()[name] ??
+        ThemeMode.dark; // Aurora Dark is the default
   }
 
   Future<void> set(ThemeMode mode) async {

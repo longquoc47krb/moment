@@ -1,9 +1,13 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/event_theme/event_theme.dart';
-import '../event_theme/event_background.dart';
+import '../event_theme/background_clock.dart';
+import '../event_theme/event_theme_providers.dart';
+
 import '../glass/glass_materials.dart';
 import '../glass/liquid_glass_layer.dart';
 import '../theme/moment_tokens.dart';
@@ -278,46 +282,105 @@ class GlassBottomSheet extends StatelessWidget {
   }
 }
 
-/// App-wide background: soft tinted gradient. With [liquid] the Liquid Glass
-/// scene (fluid colour, light band, glass discs) is drawn behind [child]; it
-/// is a still frame, so it costs no battery.
-class MomentBackground extends StatelessWidget {
-  const MomentBackground({super.key, required this.child, this.liquid = false});
+/// App-wide Aurora background: deep night (dark, default) or soft lavender
+/// (light) with layered violet, blue, green and cyan light. The light drifts
+/// slowly ("dynamic" motion) unless animation is off, the system asks for
+/// reduced motion or power saving is on; then one still frame is painted.
+class MomentBackground extends ConsumerStatefulWidget {
+  const MomentBackground({super.key, required this.child});
   final Widget child;
-  final bool liquid;
+
+  @override
+  ConsumerState<MomentBackground> createState() => _MomentBackgroundState();
+}
+
+class _MomentBackgroundState extends ConsumerState<MomentBackground> {
+  static const _fps = 15;
+  final _clock = BackgroundClock.instance;
+  bool _acquired = false;
+
+  void _sync(bool animate) {
+    if (animate == _acquired) return;
+    _acquired = animate;
+    animate ? _clock.acquire(_fps) : _clock.release(_fps);
+  }
+
+  @override
+  void dispose() {
+    if (_acquired) _clock.release(_fps);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [p.backgroundTint, p.background, p.background],
-          stops: const [0, 0.45, 1],
-        ),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final profile = MotionProfile.resolve(
+      enabled: ref.watch(animationsEnabledProvider),
+      level: ref.watch(motionLevelProvider),
+      reduceMotion: MediaQuery.disableAnimationsOf(context),
+      powerSave: ref.watch(powerSaveProvider),
+    );
+    final animate = profile.animate && TickerMode.valuesOf(context).enabled;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _sync(animate);
+    });
+    return CustomPaint(
+      painter: _AuroraPainter(
+        dark: dark,
+        base: context.palette.background,
+        clock: animate ? _clock : null,
       ),
-      child: liquid
-          ? Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: EventBackground(
-                    theme: liquidGlassTheme([
-                      MomentColors.primary.toARGB32(),
-                      const Color(0xFF7FD6C2).toARGB32(),
-                      const Color(0xFFB69CF5).toARGB32(),
-                    ]),
-                    phase: CountdownPhase.far,
-                    profile: MotionProfile.still,
-                    scrim: BackgroundScrim.none,
-                  ),
-                ),
-                child,
-              ],
-            )
-          : child,
+      child: widget.child,
     );
   }
+}
+
+class _AuroraPainter extends CustomPainter {
+  _AuroraPainter({required this.dark, required this.base, this.clock})
+    : super(repaint: clock);
+  final bool dark;
+  final Color base;
+  final BackgroundClock? clock;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = base);
+    final t = clock?.seconds ?? 0;
+    final long = size.longestSide;
+    final w = size.width, h = size.height;
+    const glow = MomentAurora.glow;
+    void light(double x, double y, double r, Color color, double alpha, int i) {
+      // Slow drift: each light wanders on its own small ellipse.
+      final dx = math.sin(t * 0.12 + i * 1.9) * w * 0.07;
+      final dy = math.cos(t * 0.09 + i * 2.3) * h * 0.035;
+      final c = Offset(w * x + dx, h * y + dy);
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: (alpha * glow).clamp(0, 1)),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: c, radius: long * r)),
+      );
+    }
+
+    if (dark) {
+      light(0.10, 0.04, 0.55, MomentColors.violet, 1.1, 0);
+      light(0.95, 0.26, 0.42, MomentColors.blue, 0.6, 1);
+      light(0.05, 0.62, 0.40, MomentColors.accentGlow, 0.38, 2);
+      light(0.90, 0.98, 0.38, MomentColors.cyan, 0.42, 3);
+    } else {
+      light(0.10, 0.03, 0.55, MomentColors.lavender, 0.62, 0);
+      light(0.98, 0.25, 0.42, MomentColors.cyan, 0.34, 1);
+      light(0.00, 0.70, 0.42, MomentColors.accentGlow, 0.3, 2);
+      light(0.92, 1.00, 0.35, MomentColors.lavender, 0.32, 3);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AuroraPainter old) =>
+      old.dark != dark || old.base != base || old.clock != clock;
 }

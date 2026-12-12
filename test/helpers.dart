@@ -35,7 +35,10 @@ class TestApp {
 /// Boots the real app with an in-memory database, fixed clock and no timers.
 Future<TestApp> pumpApp(
   WidgetTester tester, {
-  Map<String, Object> prefs = const {'onboarding_done': true},
+  Map<String, Object> prefs = const {
+    'onboarding_done': true,
+    'theme_mode': 'light',
+  },
   Size size = const Size(1080, 2400),
   double dpr = 2.75,
 }) async {

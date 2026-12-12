@@ -57,6 +57,12 @@ void main() {
       expect(find.text('Chưa có sự kiện đếm ngược'), findsOneWidget);
     });
 
+    testWidgets('Aurora Dark is the default theme', (tester) async {
+      final app = await pumpApp(tester, prefs: {'onboarding_done': true});
+      await settle(tester);
+      expect(app.container.read(themeModeProvider), ThemeMode.dark);
+    });
+
     testWidgets('returning user skips onboarding; theme persists', (
       tester,
     ) async {
@@ -66,12 +72,12 @@ void main() {
 
       await tester.tap(find.text('Cài đặt').last);
       await settle(tester);
-      await tester.tap(find.text('Tối'));
+      await tester.tap(find.text('Sáng'));
       await settle(tester);
-      expect(app.container.read(themeModeProvider), ThemeMode.dark);
+      expect(app.container.read(themeModeProvider), ThemeMode.light);
       expect(
         app.container.read(sharedPrefsProvider).getString('theme_mode'),
-        'dark',
+        'light',
       );
     });
 

@@ -2,8 +2,19 @@ import 'package:flutter/material.dart';
 
 /// Brand colors (identical in light and dark).
 abstract final class MomentColors {
-  static const primary = Color(0xFF5577EE);
-  static const secondary = Color(0xFFA99AF4);
+  // Aurora palette.
+  static const deepNight = Color(0xFF11152B);
+  static const violet = Color(0xFF493B9E);
+  static const blue = Color(0xFF536BE5);
+  static const cyan = Color(0xFF39BFD1);
+  static const lavender = Color(0xFF8C72D9);
+
+  /// Aurora accent: green (deep enough for white text on buttons).
+  static const accent = Color(0xFF16A571);
+  static const accentGlow = Color(0xFF4FE3B0);
+
+  static const primary = accent;
+  static const secondary = lavender;
   static const mint = Color(0xFF79CEB5);
   static const danger = Color(0xFFF07883);
   static const warning = Color(0xFFF3B75F);
@@ -19,16 +30,29 @@ abstract final class MomentColors {
   static const primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF6E8DF5), primary],
+    colors: [Color(0xFF34C98F), primary],
+  );
+
+  /// Violet → blue → cyan: the Aurora signature.
+  static const auroraGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [lavender, blue, cyan],
   );
   static const heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF7C9BF7), Color(0xFF5577EE), Color(0xFFA99AF4)],
+    colors: [lavender, blue, cyan],
   );
 }
 
 /// Spacing, radius and size tokens. Base unit is 8.
+/// Aurora background settings.
+abstract final class MomentAurora {
+  /// Strength of the coloured light, 0..1.
+  static const glow = 0.65;
+}
+
 abstract final class MomentDims {
   static const double unit = 8;
   static const double screenPadding = 20;
@@ -69,25 +93,25 @@ class MomentPalette extends ThemeExtension<MomentPalette> {
   final Color shadow;
 
   static const light = MomentPalette(
-    background: Color(0xFFF4F6FA),
-    backgroundTint: Color(0xFFE6EBFB),
+    background: Color(0xFFF6F4FF),
+    backgroundTint: Color(0xFFE5E0FB),
     surface: Color(0xFFFFFFFF),
     glass: Color(0xB8FFFFFF),
     border: Color(0x99FFFFFF),
-    textPrimary: Color(0xFF20283A),
-    textSecondary: Color(0xFF8993A5),
-    shadow: Color(0x145577EE),
+    textPrimary: Color(0xFF161B3A),
+    textSecondary: Color(0xFF7C7FA6),
+    shadow: Color(0x22493B9E),
   );
 
   static const dark = MomentPalette(
-    background: Color(0xFF111522),
-    backgroundTint: Color(0xFF1B2140),
-    surface: Color(0xFF1B2030),
-    glass: Color(0x991B2030),
-    border: Color(0x1FFFFFFF),
-    textPrimary: Color(0xFFEDF0F7),
-    textSecondary: Color(0xFF8F99AD),
-    shadow: Color(0x33000000),
+    background: MomentColors.deepNight,
+    backgroundTint: Color(0xFF221D58),
+    surface: Color(0xFF1A1F42),
+    glass: Color(0x991A1F42),
+    border: Color(0x24FFFFFF),
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFADA8D6),
+    shadow: Color(0x40000000),
   );
 
   @override

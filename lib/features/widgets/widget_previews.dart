@@ -21,7 +21,7 @@ const Color _glassBottom = const Color(0x00FFFFFF);
 const Color _rim = const Color(0x99FFFFFF);
 const Color _text = const Color(0xFF20283A);
 const Color _text2 = const Color(0xFF8993A5);
-const Color _primary = const Color(0xFF5577EE);
+const Color _primary = const Color(0xFF16A571);
 const Color _danger = const Color(0xFFF07883);
 
 const _white70 = Color(0xB3FFFFFF);

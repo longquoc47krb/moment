@@ -5,7 +5,7 @@ const countdownGradients = <LinearGradient>[
   LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF7C9BF7), Color(0xFF5577EE), Color(0xFFA99AF4)],
+    colors: [Color(0xFF8C72D9), Color(0xFF536BE5), Color(0xFF39BFD1)],
   ),
   LinearGradient(
     begin: Alignment.topLeft,
@@ -41,6 +41,27 @@ const countdownGradients = <LinearGradient>[
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [Color(0xFFF9A8D4), Color(0xFFA99AF4)],
+  ),
+  // Aurora palettes (appended, so saved indices stay valid).
+  LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF4FE3B0), Color(0xFF16A571), Color(0xFF39BFD1)],
+  ),
+  LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF8C72D9), Color(0xFF493B9E)],
+  ),
+  LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF536BE5), Color(0xFF39BFD1)],
+  ),
+  LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF493B9E), Color(0xFF11152B)],
   ),
 ];
 
