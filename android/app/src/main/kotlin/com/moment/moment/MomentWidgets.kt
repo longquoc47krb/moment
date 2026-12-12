@@ -107,7 +107,7 @@ class TodoLargeWidget : MomentWidget() {
         v.setTextViewText(R.id.progress_text, "$done/$total")
         v.setProgressBar(R.id.progress, 100, if (total == 0) 0 else done * 100 / total, false)
         v.openOnTap(ctx, R.id.header, "moment://new/task")
-        addTaskRows(ctx, v, R.id.list, open.take(6))
+        addTaskRows(ctx, v, R.id.list, open.take(7))
         if (open.isEmpty()) {
             v.setViewVisibility(R.id.empty, android.view.View.VISIBLE)
             v.setTextViewText(
@@ -160,7 +160,7 @@ class AllInOneWidget : MomentWidget() {
             v.openOnTap(ctx, R.id.cd_box, "moment://countdown/${cd.id}")
         }
         val open = snap?.todayOpen().orEmpty()
-        addTaskRows(ctx, v, R.id.list, open.take(3))
+        addTaskRows(ctx, v, R.id.list, open.take(4))
         v.setViewVisibility(R.id.empty, if (open.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
         v.setTextViewText(R.id.empty, if (snap == null) "Mở Moment để bắt đầu" else "Không có việc hôm nay")
         val r = snap?.nextReminder()

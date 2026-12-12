@@ -91,6 +91,10 @@ WidgetPreviewData _data() {
       task('Việc cần làm', 0),
       task('Việc tiếp theo', 1),
       task('Việc khác', 2),
+      task('Chuẩn bị tài liệu', 3),
+      task('Gọi điện xác nhận', 4),
+      task('Mua đồ cần thiết', 5),
+      task('Dọn dẹp, sắp xếp', 6),
     ],
     doneToday: 1,
     reminder: Reminder(

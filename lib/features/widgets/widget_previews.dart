@@ -171,7 +171,7 @@ Widget _empty(String text, {Color? color}) => Center(
   child: Text(
     text,
     textAlign: TextAlign.center,
-    style: _s(12, color: color ?? _text2),
+    style: _s(14, color: color ?? _text2),
   ),
 );
 
@@ -197,7 +197,7 @@ class _CountdownBody extends StatelessWidget {
                 c.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: _s(14, color: Colors.white, bold: true),
+                style: _s(16, color: Colors.white, bold: true),
               ),
             ),
           ],
@@ -215,12 +215,12 @@ class _CountdownBody extends StatelessWidget {
               const SizedBox(width: 6),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
-                child: Text('ngày', style: _s(14, color: _white70)),
+                child: Text('ngày', style: _s(16, color: _white70)),
               ),
             ],
           ],
         ),
-        if (wide) Text(formatDate(c.targetAt), style: _s(12, color: _white70)),
+        if (wide) Text(formatDate(c.targetAt), style: _s(14, color: _white70)),
       ],
     );
   }
@@ -229,7 +229,7 @@ class _CountdownBody extends StatelessWidget {
 Widget _taskRow(Task t, DateTime now) {
   final overdue = t.dueAt != null && t.dueAt!.isBefore(now);
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
       children: [
         Icon(Icons.radio_button_unchecked_rounded, size: 20, color: _primary),
@@ -239,13 +239,13 @@ Widget _taskRow(Task t, DateTime now) {
             t.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _s(13),
+            style: _s(15),
           ),
         ),
         if (t.dueAt != null)
           Text(
             formatDate(t.dueAt!),
-            style: _s(11, color: overdue ? _danger : _text2),
+            style: _s(13, color: overdue ? _danger : _text2),
           ),
       ],
     ),
@@ -262,12 +262,12 @@ class _TodoSmall extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Công việc', style: _s(12, color: _text2)),
+        Text('Công việc', style: _s(14, color: _text2)),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text('${open.length}', style: _s(34, color: _primary, bold: true)),
+            Text('${open.length}', style: _s(38, color: _primary, bold: true)),
             const SizedBox(width: 6),
             Flexible(
               child: Padding(
@@ -276,7 +276,7 @@ class _TodoSmall extends StatelessWidget {
                   'chưa xong',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _s(12, color: _text2),
+                  style: _s(14, color: _text2),
                 ),
               ),
             ),
@@ -290,7 +290,7 @@ class _TodoSmall extends StatelessWidget {
                 open.isEmpty ? 'Không có việc nào' : open.first.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: _s(13),
+                style: _s(15),
               ),
             ),
             if (open.isNotEmpty)
@@ -319,10 +319,10 @@ class _TodoLarge extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Công việc', style: _s(16, bold: true))),
+            Expanded(child: Text('Công việc', style: _s(18, bold: true))),
             Text(
               '${data.doneToday}/$total',
-              style: _s(13, color: _primary, bold: true),
+              style: _s(15, color: _primary, bold: true),
             ),
           ],
         ),
@@ -340,7 +340,7 @@ class _TodoLarge extends StatelessWidget {
         if (open.isEmpty)
           Expanded(child: _empty('Không có việc nào'))
         else
-          for (final t in open.take(6)) _taskRow(t, data.now),
+          for (final t in open.take(7)) _taskRow(t, data.now),
       ],
     );
   }
@@ -368,19 +368,19 @@ class _ReminderBody extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nhắc hẹn kế tiếp', style: _s(11, color: _text2)),
+              Text('Nhắc hẹn kế tiếp', style: _s(13, color: _text2)),
               Text(
                 r.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: _s(16, bold: true),
+                style: _s(18, bold: true),
               ),
               Text(
                 '${formatTime(r.remindAt)} · ${formatDate(r.remindAt)}'
                 '${r.location != null && r.location!.isNotEmpty ? ' · ${r.location}' : ''}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _s(12, color: _primary),
+                style: _s(14, color: _primary),
               ),
             ],
           ),
@@ -410,7 +410,7 @@ class _AllInOne extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
           ),
           child: c == null
-              ? Text('Chưa có đếm ngược', style: _s(13, color: _white70))
+              ? Text('Chưa có đếm ngược', style: _s(15, color: _white70))
               : Row(
                   children: [
                     EmojiIcon(emojiAt(c.iconIndex), size: 28),
@@ -420,25 +420,25 @@ class _AllInOne extends StatelessWidget {
                         c.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _s(14, color: Colors.white, bold: true),
+                        style: _s(16, color: Colors.white, bold: true),
                       ),
                     ),
                     Text(
                       days == 0 ? 'Hôm nay' : '$days ngày',
-                      style: _s(18, color: Colors.white, bold: true),
+                      style: _s(20, color: Colors.white, bold: true),
                     ),
                   ],
                 ),
         ),
         const SizedBox(height: 10),
-        Text('Việc hôm nay', style: _s(12, color: _text2)),
+        Text('Việc hôm nay', style: _s(14, color: _text2)),
         if (data.openTasks.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text('Không có việc nào', style: _s(13)),
+            child: Text('Không có việc nào', style: _s(15)),
           )
         else
-          for (final t in data.openTasks.take(3)) _taskRow(t, data.now),
+          for (final t in data.openTasks.take(4)) _taskRow(t, data.now),
         const Spacer(),
         if (data.reminder != null)
           Row(
@@ -450,7 +450,7 @@ class _AllInOne extends StatelessWidget {
                   '${data.reminder!.title} · ${formatTime(data.reminder!.remindAt)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: _s(13),
+                  style: _s(15),
                 ),
               ),
             ],
@@ -471,7 +471,7 @@ class _QuickAdd extends StatelessWidget {
         children: [
           icon,
           const SizedBox(height: 2),
-          Text(label, style: _s(11)),
+          Text(label, style: _s(13)),
         ],
       ),
     );
@@ -495,10 +495,10 @@ class _LunarSmall extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(LunarCalendar.weekdayName(now), style: _s(12, color: _text2)),
-        Text('${now.day}', style: _s(40, color: _primary, bold: true)),
-        Text(lunarShort(l), style: _s(15, bold: true)),
-        Text(LunarCalendar.yearCanChi(l.year), style: _s(11, color: _text2)),
+        Text(LunarCalendar.weekdayName(now), style: _s(14, color: _text2)),
+        Text('${now.day}', style: _s(44, color: _primary, bold: true)),
+        Text(lunarShort(l), style: _s(17, bold: true)),
+        Text(LunarCalendar.yearCanChi(l.year), style: _s(13, color: _text2)),
       ],
     );
   }
@@ -517,11 +517,11 @@ class _LunarMedium extends StatelessWidget {
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(LunarCalendar.weekdayName(now), style: _s(12, color: _text2)),
-            Text('${now.day}', style: _s(48, color: _primary, bold: true)),
+            Text(LunarCalendar.weekdayName(now), style: _s(14, color: _text2)),
+            Text('${now.day}', style: _s(52, color: _primary, bold: true)),
             Text(
               'Tháng ${now.month}/${now.year}',
-              style: _s(11, color: _text2),
+              style: _s(13, color: _text2),
             ),
           ],
         ),
@@ -531,21 +531,21 @@ class _LunarMedium extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Âm lịch ${lunarShort(l)}', style: _s(17, bold: true)),
+              Text('Âm lịch ${lunarShort(l)}', style: _s(19, bold: true)),
               Text(
                 'Ngày ${LunarCalendar.dayCanChi(now)}',
-                style: _s(12, color: _text2),
+                style: _s(14, color: _text2),
               ),
               Text(
                 'Năm ${LunarCalendar.yearCanChi(l.year)}',
-                style: _s(12, color: _text2),
+                style: _s(14, color: _text2),
               ),
               if (holiday != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     holiday.name,
-                    style: _s(12, color: _danger, bold: true),
+                    style: _s(14, color: _danger, bold: true),
                   ),
                 ),
             ],
@@ -568,7 +568,7 @@ class _LunarLarge extends StatelessWidget {
     final rows = ((lead + days) / 7).ceil();
     return Column(
       children: [
-        Text('Tháng ${now.month}, ${now.year}', style: _s(15, bold: true)),
+        Text('Tháng ${now.month}, ${now.year}', style: _s(17, bold: true)),
         const SizedBox(height: 4),
         Row(
           children: [
@@ -577,7 +577,7 @@ class _LunarLarge extends StatelessWidget {
                 child: Center(
                   child: Text(
                     weekdayShort(i),
-                    style: _s(10, color: i >= 6 ? _danger : _text2),
+                    style: _s(12, color: i >= 6 ? _danger : _text2),
                   ),
                 ),
               ),
@@ -613,7 +613,7 @@ class _LunarLarge extends StatelessWidget {
         children: [
           Text(
             '$d',
-            style: _s(12, bold: true, color: today ? Colors.white : _text),
+            style: _s(14, bold: true, color: today ? Colors.white : _text),
           ),
           Text(
             l.day == 1 ? lunarShort(l) : '${l.day}',
