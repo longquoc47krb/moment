@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="w_bg">#F7F9FF</color>
-    <color name="w_card">#73FFFFFF</color>
+    <color name="w_card">#1FFFFFFF</color>
     <color name="w_text">#20283A</color>
     <color name="w_text2">#8993A5</color>
     <color name="w_primary">#5577EE</color>

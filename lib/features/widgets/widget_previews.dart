@@ -14,27 +14,15 @@ import '../../domain/queries.dart';
 
 // Colours copied from android/app/src/main/res/values/colors.xml so the
 // previews match the real widgets.
-// Set from the theme at the start of every WidgetPreview build (light and
-// night values match res/values and res/values-night).
-Color _card = const Color(0x73FFFFFF);
-Color _glassTop = const Color(0xB3FFFFFF);
-Color _glassBottom = const Color(0x73EEF3FF);
-Color _rim = const Color(0x8CFFFFFF);
-Color _text = const Color(0xFF20283A);
-Color _text2 = const Color(0xFF8993A5);
-Color _primary = const Color(0xFF5577EE);
-Color _danger = const Color(0xFFF07883);
-
-void _applyPalette(bool dark) {
-  _card = Color(dark ? 0x33FFFFFF : 0x73FFFFFF);
-  _glassTop = Color(dark ? 0xA61E2A44 : 0xB3FFFFFF);
-  _glassBottom = Color(dark ? 0x8C141B2D : 0x73EEF3FF);
-  _rim = Color(dark ? 0x47FFFFFF : 0x8CFFFFFF);
-  _text = Color(dark ? 0xFFF2F4FA : 0xFF20283A);
-  _text2 = Color(dark ? 0xFFA0A8BC : 0xFF8993A5);
-  _primary = Color(dark ? 0xFF7C98F5 : 0xFF5577EE);
-  _danger = Color(dark ? 0xFFF58A94 : 0xFFF07883);
-}
+// Widgets have a light look only (no night resources), whatever the app theme.
+const Color _card = const Color(0x1FFFFFFF);
+const Color _glassTop = const Color(0x38FFFFFF);
+const Color _glassBottom = const Color(0x00FFFFFF);
+const Color _rim = const Color(0x99FFFFFF);
+const Color _text = const Color(0xFF20283A);
+const Color _text2 = const Color(0xFF8993A5);
+const Color _primary = const Color(0xFF5577EE);
+const Color _danger = const Color(0xFFF07883);
 
 const _white70 = Color(0xB3FFFFFF);
 const _gradient = LinearGradient(
@@ -135,7 +123,6 @@ class WidgetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    _applyPalette(Theme.of(context).brightness == Brightness.dark);
     final size = sizeOf(spec);
     final body = switch (spec.androidName) {
       'CountdownSmallWidget' => _CountdownBody(data: data, wide: false),
