@@ -3,11 +3,11 @@
   <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
       <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_bell" android:contentDescription="Nhắc hẹn" />
-      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Cuộc hẹn kế tiếp" android:textSize="14sp" android:textColor="@color/w_text2" />
+      <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Cuộc hẹn kế tiếp" android:textSize="14sp" android:textColor="@color/w_text2" />
     </LinearLayout>
-    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="26sp" android:textStyle="bold" android:textColor="@color/w_text" android:maxLines="2" android:ellipsize="end" />
+    <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="26sp" android:textStyle="bold" android:textColor="@color/w_text" android:maxLines="2" android:ellipsize="end" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-    <TextView android:id="@+id/time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" android:textColor="@color/w_primary" android:maxLines="1" />
-    <TextView android:id="@+id/location" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/w_text2" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:id="@+id/time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" android:textColor="@color/w_primary" android:maxLines="1" />
+    <TextView android:shadowColor="#80000000" android:shadowRadius="6" android:shadowDx="0" android:shadowDy="1.5" android:id="@+id/location" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="@color/w_text2" android:maxLines="1" android:ellipsize="end" />
   </LinearLayout>
 </FrameLayout>

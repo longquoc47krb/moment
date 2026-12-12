@@ -14,15 +14,22 @@ import '../../domain/queries.dart';
 
 // Colours copied from android/app/src/main/res/values/colors.xml so the
 // previews match the real widgets.
-// Widgets have a light look only (no night resources), whatever the app theme.
-const Color _card = const Color(0x1FFFFFFF);
-const Color _glassTop = const Color(0x38FFFFFF);
-const Color _glassBottom = const Color(0x00FFFFFF);
-const Color _rim = const Color(0x99FFFFFF);
-const Color _text = const Color(0xFF20283A);
-const Color _text2 = const Color(0xFF8993A5);
-const Color _primary = const Color(0xFF16A571);
-const Color _danger = const Color(0xFFF07883);
+// Widgets are fully transparent with light text and a soft shadow, whatever
+// the app theme. The previews paint a stand-in wallpaper behind them, because
+// the real one belongs to the user's launcher.
+const Color _card = Color(0x14FFFFFF);
+const Color _text = Color(0xFFFFFFFF);
+const Color _text2 = Color(0xCCFFFFFF);
+const Color _primary = Color(0xFF7DF0C8);
+const Color _danger = Color(0xFFFFA3AB);
+const _textShadow = [
+  Shadow(color: Color(0x80000000), blurRadius: 6, offset: Offset(0, 1.5)),
+];
+const _wallpaper = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF493B9E), Color(0xFF2A3A8C), Color(0xFF0F6E78)],
+);
 
 const _white70 = Color(0xB3FFFFFF);
 const _gradient = LinearGradient(
@@ -144,14 +151,7 @@ class WidgetPreview extends StatelessWidget {
       height: size.height,
       padding: EdgeInsets.all(spec.androidName == 'QuickAddWidget' ? 8 : 14),
       decoration: BoxDecoration(
-        gradient: gradient
-            ? (themed ? null : _gradient)
-            : LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [_glassTop, _glassBottom],
-              ),
-        border: gradient ? null : Border.all(color: _rim),
+        gradient: gradient ? (themed ? null : _gradient) : _wallpaper,
         borderRadius: BorderRadius.circular(24),
       ),
       child: DefaultTextStyle(
@@ -159,6 +159,7 @@ class WidgetPreview extends StatelessWidget {
           fontFamily: AppTheme.fontFamily,
           color: _text,
           fontSize: 13,
+          shadows: _textShadow,
         ),
         child: body,
       ),
@@ -187,6 +188,7 @@ TextStyle _s(double size, {Color? color, bool bold = false}) => TextStyle(
   color: color ?? _text,
   fontWeight: bold ? FontWeight.bold : FontWeight.normal,
   height: 1.15,
+  shadows: _textShadow,
 );
 
 Widget _empty(String text, {Color? color}) => Center(
