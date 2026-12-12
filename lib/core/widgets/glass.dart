@@ -260,7 +260,9 @@ class GlassBottomSheet extends StatelessWidget {
       child: liquid
           ? Stack(
               children: [
-                const LiquidGlassLayer(radius: 28, bottomRadius: 0),
+                const Positioned.fill(
+                  child: LiquidGlassLayer(radius: 28, bottomRadius: 0),
+                ),
                 sheet,
               ],
             )

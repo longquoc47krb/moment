@@ -235,3 +235,8 @@ kiểm thử đầy đủ trên máy thật.
 - `GlassCard(blur: true)` (bottom nav) uses it when `ImageFilter.isShaderFilterSupported` (Impeller); otherwise a plain blur. Tests run on the fallback, so goldens do not show the shader.
 - Not ported: shape blending, shadow pass, tone sampling (light/dark follows the theme), touch response, scroll edge effect.
 - Device check: dark glass material and directional rim visible on the nav bar. Refraction of coloured content under the bar NOT observed yet (no coloured content scrolls under the bar on current screens).
+
+## Update: real glass on bottom sheet, FAB, hero card and detail header
+- `LiquidGlassLayer` now fills its parent (plain widget); callers wrap it in `Positioned.fill` inside a Stack. Returning `Positioned` from it crashed in release (ParentData cast) and showed Flutter's grey error box when used under `Padding`.
+- Bottom sheet (`GlassBottomSheet`), `MomentFab` (tinted glass), `CountdownBackground(glass: true)` on the dashboard hero card and the detail header (a glass pane inset 8px over the event scene).
+- Device-verified: bottom sheet (scene refracts/blurs through it) and FAB. Hero/detail pane: first version rendered as a grey box because of the Positioned bug above; fixed build NOT yet seen on the phone (screen locked).

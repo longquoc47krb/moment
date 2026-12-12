@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/clock.dart';
 import '../../core/event_theme/event_background.dart';
 import '../../core/event_theme/event_theme_providers.dart';
+import '../../core/glass/liquid_glass_layer.dart';
 import '../../domain/event_theme/event_theme.dart';
 
 import '../../core/format.dart';
@@ -23,11 +24,17 @@ class CountdownBackground extends ConsumerWidget {
     this.radius = MomentDims.cardRadius,
     this.now,
     this.scrim = BackgroundScrim.side,
+    this.glass = false,
   });
 
   final Countdown countdown;
   final Widget child;
   final double radius;
+
+  /// A pane of real Liquid Glass floating over the event scene: the artwork
+  /// refracts at its rim. Costs a shader pass per frame, so only on the hero
+  /// card and the detail header; skipped where the engine lacks support.
+  final bool glass;
 
   /// Drives the phase-based intensity; defaults to the app clock.
   final DateTime? now;
@@ -88,6 +95,22 @@ class CountdownBackground extends ConsumerWidget {
               scrim: hasImage ? BackgroundScrim.none : scrim,
             ),
           ),
+          if (glass && LiquidGlassProgram.supported)
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: LiquidGlassLayer(
+                  radius: (radius - 8).clamp(8, 40),
+                  style: const LiquidGlassStyle(
+                    blur: 1.5,
+                    refractionHeight: 14,
+                    refractionAmount: 22,
+                    saturation: 1.15,
+                    brightness: 0.12,
+                  ),
+                ),
+              ),
+            ),
           child,
         ],
       ),
@@ -127,6 +150,7 @@ class CountdownCard extends StatelessWidget {
         child: CountdownBackground(
           countdown: c,
           now: now,
+          glass: hero,
           child: Padding(
             padding: EdgeInsets.all(hero ? MomentDims.lg : MomentDims.md),
             child: ConstrainedBox(

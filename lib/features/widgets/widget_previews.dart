@@ -221,8 +221,11 @@ class _CountdownBody extends StatelessWidget {
                 child: Text(
                   big,
                   maxLines: 1,
-                  style: _s(days > 0 ? 72 : 30, color: Colors.white, bold: true)
-                      .copyWith(fontWeight: FontWeight.w900),
+                  style: _s(
+                    days > 0 ? 72 : 30,
+                    color: Colors.white,
+                    bold: true,
+                  ).copyWith(fontWeight: FontWeight.w900),
                 ),
               ),
             ),
@@ -230,8 +233,11 @@ class _CountdownBody extends StatelessWidget {
           if (days != 0)
             Text(
               days > 0 ? 'NGÀY CÒN LẠI' : '${-days} NGÀY TRƯỚC',
-              style: _s(11, color: _white70, bold: true)
-                  .copyWith(letterSpacing: 1.2),
+              style: _s(
+                11,
+                color: _white70,
+                bold: true,
+              ).copyWith(letterSpacing: 1.2),
             ),
           const SizedBox(height: 4),
           FittedBox(
@@ -259,8 +265,11 @@ class _CountdownBody extends StatelessWidget {
                     child: Text(
                       big,
                       maxLines: 1,
-                      style: _s(days > 0 ? 64 : 26, color: Colors.white, bold: true)
-                          .copyWith(fontWeight: FontWeight.w900),
+                      style: _s(
+                        days > 0 ? 64 : 26,
+                        color: Colors.white,
+                        bold: true,
+                      ).copyWith(fontWeight: FontWeight.w900),
                     ),
                   ),
                 ),
@@ -268,8 +277,11 @@ class _CountdownBody extends StatelessWidget {
               if (days != 0)
                 Text(
                   days > 0 ? 'NGÀY CÒN LẠI' : '${-days} NGÀY TRƯỚC',
-                  style: _s(10, color: _white70, bold: true)
-                      .copyWith(letterSpacing: 1),
+                  style: _s(
+                    10,
+                    color: _white70,
+                    bold: true,
+                  ).copyWith(letterSpacing: 1),
                 ),
             ],
           ),
@@ -305,8 +317,14 @@ class _CountdownBody extends StatelessWidget {
 }
 
 String _weekdayVi(DateTime d) => const [
-      'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật',
-    ][d.weekday - 1];
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+  'Chủ nhật',
+][d.weekday - 1];
 
 Widget _taskRow(Task t, DateTime now) {
   final overdue = t.dueAt != null && t.dueAt!.isBefore(now);

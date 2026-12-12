@@ -147,15 +147,17 @@ class MomentFab extends StatelessWidget {
           child: Stack(
             children: [
               if (liquid)
-                LiquidGlassLayer(
-                  radius: 28,
-                  style: LiquidGlassStyle(
-                    blur: 2.5,
-                    refractionHeight: 12,
-                    refractionAmount: 18,
-                    saturation: 1.2,
-                    brightness: 0.2,
-                    tint: MomentColors.primary.withValues(alpha: 0.78),
+                Positioned.fill(
+                  child: LiquidGlassLayer(
+                    radius: 28,
+                    style: LiquidGlassStyle(
+                      blur: 2.5,
+                      refractionHeight: 12,
+                      refractionAmount: 18,
+                      saturation: 1.2,
+                      brightness: 0.2,
+                      tint: MomentColors.primary.withValues(alpha: 0.78),
+                    ),
                   ),
                 ),
               Material(

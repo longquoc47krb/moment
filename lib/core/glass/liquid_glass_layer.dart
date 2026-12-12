@@ -76,7 +76,8 @@ class LiquidGlassStyle {
 }
 
 /// Paints the glass backdrop for its own bounds (clipped to [radius]).
-/// Put it under the content: `Stack([LiquidGlassLayer(), content])`.
+/// Fills its parent; put it under the content, e.g.
+/// `Stack([Positioned.fill(child: LiquidGlassLayer(...)), content])`.
 class LiquidGlassLayer extends StatefulWidget {
   const LiquidGlassLayer({
     super.key,
@@ -155,7 +156,7 @@ class _LiquidGlassLayerState extends State<LiquidGlassLayer> {
   @override
   Widget build(BuildContext context) {
     final shaderFilter = _filter(context);
-    return Positioned.fill(
+    return SizedBox.expand(
       child: IgnorePointer(
         child: ClipRRect(
           borderRadius: BorderRadius.vertical(
