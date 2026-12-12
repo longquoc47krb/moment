@@ -22,12 +22,12 @@ internal fun specsFor(layout: Int): Map<Int, TextSpec> = when (layout) {
         R.id.date to TextSpec(14.0f, R.color.w_white70, false, false, 1, false, 0f, null, 170),
     )
     R.layout.w_countdown_small -> mapOf(
-        R.id.number to TextSpec(124.0f, R.color.w_white, true, true, 1, true, 0f, null, 130),
+        R.id.number to TextSpec(124.0f, R.color.w_white, true, true, 1, true, 0f, null, 130, true),
         R.id.unit to TextSpec(11.0f, R.color.w_white70, true, false, 1, true, 0.12f, null, 130),
         R.id.date to TextSpec(12.0f, R.color.w_white, true, false, 1, true, 0f, null, 130),
     )
     R.layout.w_countdown_wide -> mapOf(
-        R.id.number to TextSpec(110.0f, R.color.w_white, true, true, 1, true, 0f, null, 170),
+        R.id.number to TextSpec(110.0f, R.color.w_white, true, true, 1, true, 0f, null, 170, true),
         R.id.unit to TextSpec(10.0f, R.color.w_white70, true, false, 1, true, 0.1f, null, 170),
         R.id.title to TextSpec(20.0f, R.color.w_white, true, false, 2, false, 0f, null, 170),
         R.id.date to TextSpec(12.0f, R.color.w_white70, false, false, 2, false, 0f, null, 170),

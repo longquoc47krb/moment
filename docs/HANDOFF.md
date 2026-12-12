@@ -59,6 +59,7 @@ android/app/src/main/kotlin/com/moment/moment/
   MainActivity.kt          MethodChannel "moment/system" → isPowerSaveMode
   WidgetData.kt            Parse snapshot JSON, định dạng, Links, WidgetConfig
   MomentWidgets.kt         10 AppWidgetProvider + RefreshReceiver
+  TextArt.kt, WidgetSpecs.kt  chữ widget vẽ thành ảnh bằng font FC Barcelona (launcher bỏ qua fontFamily); WidgetSpecs sinh từ layout
   CountdownConfigureActivity.kt
 ```
 
