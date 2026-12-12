@@ -43,61 +43,61 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-        <receiver android:name=".CountdownSmallWidget" android:exported="true" android:label="Moment · CountdownSmallWidget">
+        <receiver android:name=".CountdownSmallWidget" android:exported="true" android:label="Moment · Đếm ngược 2x2">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_countdown_small"/>
         </receiver>
-        <receiver android:name=".CountdownWideWidget" android:exported="true" android:label="Moment · CountdownWideWidget">
+        <receiver android:name=".CountdownWideWidget" android:exported="true" android:label="Moment · Đếm ngược 4x2">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_countdown_wide"/>
         </receiver>
-        <receiver android:name=".TodoSmallWidget" android:exported="true" android:label="Moment · TodoSmallWidget">
+        <receiver android:name=".TodoSmallWidget" android:exported="true" android:label="Moment · Công việc nhỏ">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_todo_small"/>
         </receiver>
-        <receiver android:name=".TodoLargeWidget" android:exported="true" android:label="Moment · TodoLargeWidget">
+        <receiver android:name=".TodoLargeWidget" android:exported="true" android:label="Moment · Công việc lớn">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_todo_large"/>
         </receiver>
-        <receiver android:name=".ReminderWidget" android:exported="true" android:label="Moment · ReminderWidget">
+        <receiver android:name=".ReminderWidget" android:exported="true" android:label="Moment · Nhắc hẹn">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_reminder"/>
         </receiver>
-        <receiver android:name=".AllInOneWidget" android:exported="true" android:label="Moment · AllInOneWidget">
+        <receiver android:name=".AllInOneWidget" android:exported="true" android:label="Moment · Tất cả trong một">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_all_in_one"/>
         </receiver>
-        <receiver android:name=".QuickAddWidget" android:exported="true" android:label="Moment · QuickAddWidget">
+        <receiver android:name=".QuickAddWidget" android:exported="true" android:label="Moment · Thêm nhanh">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_add"/>
         </receiver>
-        <receiver android:name=".LunarSmallWidget" android:exported="true" android:label="Moment · LunarSmallWidget">
+        <receiver android:name=".LunarSmallWidget" android:exported="true" android:label="Moment · Lịch âm nhỏ">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lunar_small"/>
         </receiver>
-        <receiver android:name=".LunarMediumWidget" android:exported="true" android:label="Moment · LunarMediumWidget">
+        <receiver android:name=".LunarMediumWidget" android:exported="true" android:label="Moment · Lịch âm vừa">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lunar_medium"/>
         </receiver>
-        <receiver android:name=".LunarLargeWidget" android:exported="true" android:label="Moment · LunarLargeWidget">
+        <receiver android:name=".LunarLargeWidget" android:exported="true" android:label="Moment · Lịch âm tháng">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
