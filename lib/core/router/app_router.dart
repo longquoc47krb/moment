@@ -35,6 +35,8 @@ int _id(GoRouterState s) => int.tryParse(s.pathParameters['id'] ?? '') ?? -1;
 GoRouter buildRouter() {
   return GoRouter(
     initialLocation: Routes.splash,
+    // A `moment://` widget link is handled in main.dart; never show it as a route.
+    redirect: (_, state) => state.uri.scheme == 'moment' ? Routes.dashboard : null,
     routes: [
       GoRoute(path: '/widgets', builder: (_, _) => const WidgetGalleryPage()),
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
