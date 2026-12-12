@@ -171,9 +171,6 @@ enum SceneKind {
   bokeh,
   sunGlow,
   treeLights,
-
-  /// The default Liquid Glass look: fluid gradient, refraction, glass discs.
-  liquidGlass,
 }
 
 class EventTheme {
@@ -237,7 +234,7 @@ const themeAuto = 'auto';
 const themeNone = 'none';
 const themeCustom = 'custom';
 
-/// The default Liquid Glass theme, also the fallback for anything missing.
+/// The default theme (the app gradient).
 const themeDefault = 'default';
 
 /// All built-in themes. Adding a theme is adding an entry here — no UI code
@@ -685,19 +682,32 @@ EventTheme? builtInThemeById(String id) {
   return null;
 }
 
-// ----------------------------------------------------------- liquid glass
+// -------------------------------------------------------- app gradient
 
-/// The default theme: translucent, softly moving glass over the event's own
-/// colours, with no event illustration. Also the fallback whenever a theme is
-/// unknown or its assets cannot be loaded.
-EventTheme liquidGlassTheme(List<int> colors) => EventTheme(
+/// The default theme: the app's own Aurora Blaugrana gradient, no event
+/// illustration.
+EventTheme appGradientTheme() => EventTheme(
   id: themeDefault,
-  name: 'Liquid Glass',
-  description: 'Kính mờ, gradient lỏng và ánh sáng phản chiếu nhẹ nhàng.',
+  name: 'Aurora',
+  description: 'Gradient màu chủ đề của ứng dụng.',
+  previewSprite: 'sparkles',
+  light: _appGradient,
+  dark: [for (final c in _appGradient) _darken(c)],
+  scenes: const {},
+);
+
+const _appGradient = [0xFF1657B8, 0xFF6A2A9A, 0xFFA50044];
+
+/// Plain gradient of the event's own colours: the fallback for an automatic
+/// choice with no matching theme, so the event's "Nền" colour still shows.
+EventTheme plainGradientTheme(List<int> colors) => EventTheme(
+  id: themeDefault,
+  name: 'Gradient',
+  description: 'Gradient màu của sự kiện.',
   previewSprite: 'sparkles',
   light: colors,
   dark: [for (final c in colors) _darken(c)],
-  scenes: const {SceneKind.liquidGlass},
+  scenes: const {},
 );
 
 // ---------------------------------------------------------- custom theme
@@ -874,10 +884,10 @@ String? detectThemeId(String title) {
 }
 
 /// The theme to draw for a countdown. Never null: anything unknown, switched
-/// off or unmatched falls back to Liquid Glass built on [fallbackColors].
+/// off or unmatched falls back to a plain gradient of [fallbackColors].
 ///
 /// [themeId] is the event's own choice (null = automatic, [themeDefault] =
-/// Liquid Glass). [defaultId] is the user's global default ([themeAuto] or an id).
+/// the app gradient). [defaultId] is the user's global default ([themeAuto] or an id).
 EventTheme resolveTheme({
   required String? themeId,
   required String? themeJson,
@@ -895,6 +905,7 @@ EventTheme resolveTheme({
       fallbackColors,
     );
   }
+  if (id == themeDefault) return appGradientTheme();
   return (id == null ? null : builtInThemeById(id)) ??
-      liquidGlassTheme(fallbackColors);
+      plainGradientTheme(fallbackColors);
 }

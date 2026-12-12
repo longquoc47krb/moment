@@ -10,10 +10,10 @@ void main() {
     }
   });
 
-  test('file names are unique and countdown set has 16 distinct emoji', () {
+  test('file names are unique and countdown set has 69 distinct emoji (the first 16 keep their saved indices)', () {
     expect(Emoji.values.map((e) => e.file).toSet().length, Emoji.values.length);
-    expect(countdownEmojis.length, 16);
-    expect(countdownEmojis.toSet().length, 16);
+    expect(countdownEmojis.length, 69);
+    expect(countdownEmojis.toSet().length, 69);
   });
 
   test('emojiAt clamps out-of-range indices', () {

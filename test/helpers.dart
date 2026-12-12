@@ -157,6 +157,7 @@ Future<void> loadTestFonts() async {
   // flutter_test maps the family name "Roboto" to a placeholder font, so the
   // real font is registered under another name and selected via AppTheme.
   AppTheme.fontFamily = 'MomentTestRoboto';
+  AppTheme.displayFamily = 'MomentTestRoboto';
   await register('MomentTestRoboto', [
     'roboto-regular.ttf',
     'roboto-medium.ttf',

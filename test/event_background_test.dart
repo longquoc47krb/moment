@@ -27,7 +27,7 @@ Widget _grid(MotionProfile profile, CountdownPhase phase, {bool dark = false}) {
       body: Wrap(
         children: [
           for (final t in [
-            liquidGlassTheme(const [0xFF7C9BF7, 0xFF5577EE, 0xFFA99AF4]),
+            plainGradientTheme(const [0xFF7C9BF7, 0xFF5577EE, 0xFFA99AF4]),
             ...builtInThemes,
           ])
             SizedBox(

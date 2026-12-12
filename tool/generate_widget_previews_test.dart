@@ -47,6 +47,7 @@ Future<void> _fonts() async {
   }
 
   AppTheme.fontFamily = 'PreviewRoboto';
+  AppTheme.displayFamily = 'PreviewRoboto';
   await reg('PreviewRoboto', [
     'roboto-regular.ttf',
     'roboto-medium.ttf',

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/event_theme/event_background.dart';
 import '../../core/event_theme/event_theme_providers.dart';
-import '../../core/glass/liquid_glass_layer.dart';
 import '../../core/theme/moment_tokens.dart';
 import '../../core/widgets/forms.dart';
 import '../../domain/event_theme/event_theme.dart';
@@ -68,7 +67,7 @@ class BackgroundEffectsEditor extends ConsumerStatefulWidget {
   /// Drives the automatic suggestion.
   final String title;
 
-  /// The event's own gradient, used by Liquid Glass.
+  /// The event's own gradient, used when no theme matches.
   final List<int> colors;
   final DateTime targetAt;
 
@@ -105,7 +104,7 @@ class _EditorState extends ConsumerState<BackgroundEffectsEditor> {
     final theme = _themeOf(choice.themeId);
     final realPhase = phaseFor(widget.targetAt, DateTime.now());
     final phase = _previewPhase ?? realPhase;
-    final suggestion = builtInThemeById(_autoId)?.name ?? 'Liquid Glass';
+    final suggestion = builtInThemeById(_autoId)?.name ?? 'Aurora';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +127,7 @@ class _EditorState extends ConsumerState<BackgroundEffectsEditor> {
               ),
               _ThemeCard(
                 key: const ValueKey('theme-$themeDefault'),
-                label: 'Liquid Glass',
+                label: 'Aurora',
                 selected: choice.themeId == themeDefault,
                 onTap: () => widget.onChanged(
                   choice.copyWith(
@@ -136,7 +135,7 @@ class _EditorState extends ConsumerState<BackgroundEffectsEditor> {
                     themeJson: () => null,
                   ),
                 ),
-                theme: liquidGlassTheme(widget.colors),
+                theme: appGradientTheme(),
               ),
               for (final t in builtInThemes)
                 _ThemeCard(
@@ -169,7 +168,6 @@ class _EditorState extends ConsumerState<BackgroundEffectsEditor> {
             radius: BorderRadius.circular(MomentDims.cardRadius),
             child: Stack(
               children: [
-                ThemeGlassPane(theme: theme, radius: MomentDims.cardRadius),
                 Padding(
                   padding: const EdgeInsets.all(MomentDims.md),
                   child: Align(
@@ -308,7 +306,6 @@ class _ThemeCard extends StatelessWidget {
             radius: BorderRadius.circular(16),
             child: Stack(
               children: [
-                ThemeGlassPane(theme: theme, radius: 16),
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: Column(

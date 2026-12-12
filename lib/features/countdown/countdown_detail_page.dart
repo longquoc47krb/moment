@@ -142,7 +142,6 @@ class _Body extends ConsumerWidget {
               countdown: c,
               radius: 32,
               now: now,
-              glass: true,
               scrim: BackgroundScrim.center,
               child: SafeArea(
                 bottom: false,

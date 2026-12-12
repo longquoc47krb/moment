@@ -37,6 +37,10 @@ class CustomBottomNavigation extends StatelessWidget {
         child: GlassCard(
           blur: true,
           radius: 28,
+          // Navy veil keeps the labels readable over the Aurora light.
+          veil: Theme.of(context).brightness == Brightness.dark
+              ? MomentColors.midnight.withValues(alpha: 0.62)
+              : null,
           padding: const EdgeInsets.symmetric(vertical: MomentDims.sm),
           child: Row(
             children: [

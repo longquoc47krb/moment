@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import '../theme/moment_tokens.dart';
 
 /// Splits a remaining [Duration] into display parts. Pure and unit-testable.
@@ -71,6 +72,7 @@ class CountdownDisplay extends StatelessWidget {
               '${parts.days}',
               style: TextStyle(
                 color: color,
+                fontFamily: AppTheme.displayFamily,
                 fontSize: numberSize,
                 fontWeight: FontWeight.w700,
                 height: 1.1,

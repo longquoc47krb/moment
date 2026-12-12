@@ -122,10 +122,9 @@ class ThemePainter extends CustomPainter {
     try {
       _paintTheme(canvas, size, short, t);
     } catch (_) {
-      // Never leave a card blank: fall back to the default Liquid Glass look.
+      // Never leave a card blank: fall back to the plain gradient.
       canvas.restoreToCount(saved + 1);
       _gradient(canvas, size, t);
-      _liquidGlass(canvas, size, short, t);
     }
     _glassOverlay(canvas, size);
     canvas.restoreToCount(saved);
@@ -136,8 +135,6 @@ class ThemePainter extends CustomPainter {
     _ambient(canvas, size, t);
     for (final s in theme.scenes) {
       switch (s) {
-        case SceneKind.liquidGlass:
-          _liquidGlass(canvas, size, short, t);
         case SceneKind.sunGlow:
           _sunGlow(canvas, size, short, t);
         case SceneKind.bokeh:
@@ -199,115 +196,6 @@ class ThemePainter extends CustomPainter {
           ],
         ),
     );
-  }
-
-  /// Fluid gradient blobs, a slow refraction band, floating glass discs and
-  /// tiny lights — the default theme, no event illustration.
-  void _liquidGlass(Canvas canvas, Size size, double short, double t) {
-    final raw = dark ? theme.dark : theme.light;
-    final cols = [
-      for (final c in raw)
-        Color.lerp(Color(c), Colors.white, dark ? 0.12 : 0.3)!,
-    ];
-    final big = math.max(size.width, size.height);
-    for (var i = 0; i < 3; i++) {
-      final c = Offset(
-        size.width * (0.5 + 0.4 * math.sin(t * 0.11 + i * 2.1)),
-        size.height * (0.5 + 0.38 * math.cos(t * 0.09 + i * 1.7)),
-      );
-      final r = big * (0.5 + 0.1 * i);
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = ui.Gradient.radial(c, r, [
-            cols[i % cols.length].withValues(alpha: dark ? 0.32 : 0.5),
-            cols[i % cols.length].withValues(alpha: 0),
-          ]),
-      );
-    }
-    // Light refraction: a pale band drifting across the glass.
-    final x = size.width * (((t * 0.03) % 1.7) - 0.35);
-    canvas.save();
-    canvas.translate(x, size.height / 2);
-    canvas.rotate(-0.38);
-    final bandW = size.width * 0.22;
-    final band = Rect.fromCenter(
-      center: Offset.zero,
-      width: bandW,
-      height: big * 2,
-    );
-    canvas.drawRect(
-      band,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          band.centerLeft,
-          band.centerRight,
-          [
-            Colors.white.withValues(alpha: 0),
-            Colors.white.withValues(alpha: dark ? 0.07 : 0.16),
-            Colors.white.withValues(alpha: 0),
-          ],
-          const [0.0, 0.5, 1.0],
-        ),
-    );
-    canvas.restore();
-    // Floating glass discs with a rim and a highlight.
-    final discs = (4 * math.max(density, 0.6)).round().clamp(3, 6);
-    for (var i = 0; i < discs; i++) {
-      final r = math.Random(900 + i);
-      final radius = short * (0.07 + r.nextDouble() * 0.1);
-      final c = Offset(
-        size.width * (0.1 + r.nextDouble() * 0.85),
-        size.height * (0.15 + r.nextDouble() * 0.7) +
-            math.sin(t * 0.5 + i * 1.9) * short * 0.03,
-      );
-      canvas.drawCircle(
-        c,
-        radius,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            c - Offset(radius * 0.3, radius * 0.3),
-            radius * 1.2,
-            [
-              Colors.white.withValues(alpha: dark ? 0.1 : 0.2),
-              Colors.white.withValues(alpha: dark ? 0.02 : 0.05),
-            ],
-          ),
-      );
-      canvas.drawCircle(
-        c,
-        radius,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.3),
-      );
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: radius * 0.78),
-        math.pi * 1.05,
-        math.pi * 0.35,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = 2
-          ..color = Colors.white.withValues(alpha: dark ? 0.3 : 0.55),
-      );
-    }
-    // Tiny drifting lights.
-    final dots = (14 * density * _intensity).round().clamp(4, 30);
-    for (var i = 0; i < dots; i++) {
-      final r = math.Random(1200 + i);
-      final p = (r.nextDouble() + t * (0.01 + r.nextDouble() * 0.015)) % 1.0;
-      final a =
-          (0.2 + 0.35 * (0.5 + 0.5 * math.sin(t * 1.2 + i))) * (dark ? 0.8 : 1);
-      canvas.drawCircle(
-        Offset(size.width * r.nextDouble(), size.height * (1.05 - p * 1.1)),
-        1.1 + r.nextDouble() * 1.6,
-        Paint()..color = Colors.white.withValues(alpha: a),
-      );
-    }
   }
 
   // ------------------------------------------------------------ base layers

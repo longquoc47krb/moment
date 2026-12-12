@@ -276,7 +276,7 @@ class _EffectsSettings extends ConsumerWidget {
                   ref.read(defaultThemeProvider.notifier).set(themeAuto),
             ),
             ChoiceChip(
-              label: const Text('Liquid Glass'),
+              label: const Text('Aurora'),
               selected: def == themeDefault,
               side: BorderSide.none,
               onSelected: (_) =>

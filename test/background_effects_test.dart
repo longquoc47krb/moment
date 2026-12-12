@@ -47,7 +47,7 @@ Future<void> reveal(WidgetTester tester, Finder f) async {
 }
 
 void main() {
-  testWidgets('the section shows Auto, Liquid Glass and every event theme', (
+  testWidgets('the section shows Auto, Aurora and every event theme', (
     tester,
   ) async {
     await pumpApp(tester, size: const Size(1080, 4200));
@@ -76,7 +76,7 @@ void main() {
     expect(find.text('Đề xuất theo tên sự kiện: Giáng sinh'), findsOneWidget);
     await setTitle(tester, 'Họp tuần');
     await reveal(tester, find.text('Background & Effects'));
-    expect(find.text('Đề xuất theo tên sự kiện: Liquid Glass'), findsOneWidget);
+    expect(find.text('Đề xuất theo tên sự kiện: Aurora'), findsOneWidget);
   });
 
   testWidgets('choices are saved on the event and can be reset', (

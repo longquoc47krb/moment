@@ -2,8 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../../domain/event_theme/event_theme.dart';
-
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart' as lgr;
 
 /// Real Liquid Glass comes from the `liquid_glass_renderer` package (refraction
@@ -109,32 +107,6 @@ class LiquidGlassLayer extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-/// The clear glass pane laid over an event background: only the rim refracts
-/// and glints. Empty unless [theme] is the Liquid Glass theme and the engine
-/// supports real glass, so other themes never get it.
-class ThemeGlassPane extends StatelessWidget {
-  const ThemeGlassPane({super.key, required this.theme, required this.radius});
-
-  final EventTheme theme;
-
-  /// Radius of the surface the pane sits on; the pane is inset by 8.
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!theme.scenes.contains(SceneKind.liquidGlass) ||
-        !LiquidGlassProgram.supported) {
-      return const SizedBox.shrink();
-    }
-    return Positioned.fill(
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: LiquidGlassLayer(radius: (radius - 8).clamp(8, 40)),
       ),
     );
   }

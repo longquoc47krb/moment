@@ -28,7 +28,12 @@ class GlassCard extends StatelessWidget {
     this.color,
     this.material = GlassMaterial.base,
     this.tint,
+    this.veil,
   });
+
+  /// Dark wash under real glass, for legibility (ignored without real glass,
+  /// which already has a fill).
+  final Color? veil;
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -67,7 +72,7 @@ class GlassCard extends StatelessWidget {
     final liquid = blur && LiquidGlassProgram.supported;
 
     final fill = liquid
-        ? BoxDecoration(borderRadius: inner)
+        ? BoxDecoration(color: veil, borderRadius: inner)
         : color != null
         ? BoxDecoration(color: color, borderRadius: inner)
         : BoxDecoration(

@@ -108,12 +108,12 @@ void main() {
       fallbackColors: colors,
       defaultId: def,
     );
-    test('auto detects from the title, otherwise Liquid Glass', () {
+    test('auto detects from the title, otherwise the app gradient', () {
       expect(r(title: 'Sinh nhật mẹ').id, 'birthday');
       expect(r(title: 'Họp').id, themeDefault);
       expect(r(title: 'Họp').light, colors);
     });
-    test('an explicit choice wins, including the Liquid Glass default', () {
+    test('an explicit choice wins, including the Aurora default', () {
       expect(r(id: 'wedding', title: 'Sinh nhật').id, 'wedding');
       expect(r(id: themeDefault, title: 'Sinh nhật').id, themeDefault);
     });
@@ -121,7 +121,7 @@ void main() {
       expect(r(def: 'christmas').id, 'christmas');
       expect(r(id: 'tet', def: 'christmas').id, 'tet');
     });
-    test('unknown or retired ids fall back to Liquid Glass', () {
+    test('unknown or retired ids fall back to the default', () {
       expect(r(id: 'no-such-theme').id, themeDefault);
       expect(r(id: themeNone, title: 'Sinh nhật').id, themeDefault);
     });

@@ -373,7 +373,7 @@ class _FormState extends ConsumerState<_Form> {
                 ),
             ],
           ),
-          // Liquid Glass is see-through: it has no base colour to choose.
+          // The Aurora theme uses the app gradient: no base colour to choose.
           if (_bg.themeId != themeDefault) ...[
             const FieldLabel('Nền'),
             Wrap(
