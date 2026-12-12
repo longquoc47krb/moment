@@ -225,7 +225,7 @@ class GlassBottomSheet extends StatelessWidget {
     // Real refraction where the engine supports it; otherwise the frosted blur.
     final liquid = LiquidGlassProgram.supported;
     final sheet = Material(
-      color: p.surface.withValues(alpha: liquid ? 0.3 : 0.92),
+      color: p.surface.withValues(alpha: liquid ? 0.04 : 0.92),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           MomentDims.screenPadding,

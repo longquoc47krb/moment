@@ -51,6 +51,7 @@ dependencies:
   flutter_timezone: ^5.1.1
   workmanager: ^0.10.10
   home_widget: ^0.10.0
+  liquid_glass_renderer: 1.0.0-dev.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -78,8 +79,17 @@ flutter:
   assets:
     - assets/emoji/
 
-  shaders:
-    - shaders/liquid_glass.frag
+  fonts:
+    - family: BeVietnamPro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -5,7 +5,7 @@ import 'moment_tokens.dart';
 abstract final class AppTheme {
   /// Overridable so golden tests can use a real font (flutter_test maps the
   /// name "Roboto" to a placeholder font).
-  static String fontFamily = 'Roboto';
+  static String fontFamily = 'BeVietnamPro';
 
   static ThemeData light() => _build(Brightness.light, MomentPalette.light);
   static ThemeData dark() => _build(Brightness.dark, MomentPalette.dark);
