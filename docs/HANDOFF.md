@@ -93,6 +93,10 @@ MY_PACKAGE_REPLACED; `updatePeriodMillis=1800000`.
 từ `res/values{,-night}/colors.xml`) từ dữ liệu thật; **chỉ là bản xem trước**, widget
 thật do RemoteViews dựng. Golden: `test/goldens/16_widgets_light.png`,
 `17_widgets_dark.png`.
+Ảnh preview trong bộ chọn widget của launcher (`android:previewImage`, thay cho
+`previewLayout` vốn chỉ hiện layout rỗng): `res/drawable-nodpi/w_preview_*.png`, sinh bằng
+`flutter test tool/generate_widget_previews_test.dart` (chữ giữ chỗ trung tính, bảng màu sáng).
+Chạy lại lệnh này khi đổi giao diện widget. Chưa xem trong bộ chọn thật của ColorOS.
 Hạn chế: chỉ widget đếm ngược cấu hình theo từng instance; widget lịch tháng chưa
 chuyển tháng; widget **chưa có nền theo theme sự kiện**.
 

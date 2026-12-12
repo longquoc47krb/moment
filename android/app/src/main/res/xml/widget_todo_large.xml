@@ -8,5 +8,5 @@
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/w_todo_large"
-    android:previewLayout="@layout/w_todo_large"
+    android:previewImage="@drawable/w_preview_todo_large"
     android:description="@string/w_desc_todo" />

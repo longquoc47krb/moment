@@ -8,7 +8,7 @@
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/w_countdown"
-    android:previewLayout="@layout/w_countdown"
+    android:previewImage="@drawable/w_preview_countdown_wide"
     android:description="@string/w_desc_countdown"
     android:configure="com.moment.moment.CountdownConfigureActivity"
     android:widgetFeatures="reconfigurable|configuration_optional" />

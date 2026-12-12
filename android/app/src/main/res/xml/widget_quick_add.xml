@@ -8,5 +8,5 @@
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/w_quick_add"
-    android:previewLayout="@layout/w_quick_add"
+    android:previewImage="@drawable/w_preview_quick_add"
     android:description="@string/w_desc_quick" />

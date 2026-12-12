@@ -8,5 +8,5 @@
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/w_reminder"
-    android:previewLayout="@layout/w_reminder"
+    android:previewImage="@drawable/w_preview_reminder"
     android:description="@string/w_desc_reminder" />

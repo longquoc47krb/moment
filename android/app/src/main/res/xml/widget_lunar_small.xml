@@ -8,5 +8,5 @@
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
     android:initialLayout="@layout/w_lunar_small"
-    android:previewLayout="@layout/w_lunar_small"
+    android:previewImage="@drawable/w_preview_lunar_small"
     android:description="@string/w_desc_lunar" />
