@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:moment/core/clock.dart';
+import 'package:moment/core/theme/app_theme.dart';
 import 'package:moment/core/event_theme/sprite_cache.dart';
 import 'package:moment/domain/event_theme/event_theme.dart';
 import 'package:moment/core/widgets/emoji.dart';
@@ -127,4 +131,33 @@ class FakeWidgetSink implements WidgetSink {
     last = snapshot;
     publishes++;
   }
+}
+
+/// Loads Roboto and the icon font from the Flutter SDK so text and icons
+/// render as real glyphs instead of placeholder boxes.
+Future<void> loadTestFonts() async {
+  final root = Platform.environment['FLUTTER_ROOT'] ?? 'D:/Long/tools/flutter';
+  final dir = '$root/bin/cache/artifacts/material_fonts';
+  Future<void> register(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      final file = File('$dir/$f');
+      if (!file.existsSync())
+        throw StateError('Missing font file: ${file.path}');
+      loader.addFont(
+        Future.value(ByteData.sublistView(file.readAsBytesSync())),
+      );
+    }
+    await loader.load();
+  }
+
+  // flutter_test maps the family name "Roboto" to a placeholder font, so the
+  // real font is registered under another name and selected via AppTheme.
+  AppTheme.fontFamily = 'MomentTestRoboto';
+  await register('MomentTestRoboto', [
+    'roboto-regular.ttf',
+    'roboto-medium.ttf',
+    'roboto-bold.ttf',
+  ]);
+  await register('MaterialIcons', ['materialicons-regular.otf']);
 }

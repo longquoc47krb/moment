@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/event_theme/event_theme_providers.dart';
 import '../../core/notifications/notification_sync.dart';
+import '../../domain/event_theme/event_theme.dart';
 import '../../core/settings/settings_providers.dart';
 import '../../core/theme/moment_tokens.dart';
 import '../../core/widgets/glass.dart';
@@ -82,6 +84,18 @@ class SettingsPage extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: MomentDims.lg),
+          Text(
+            'Hiệu ứng nền',
+            style: theme.textTheme.bodySmall?.copyWith(color: p.textSecondary),
+          ),
+          const SizedBox(height: MomentDims.sm),
+          const GlassCard(
+            child: Material(
+              type: MaterialType.transparency,
+              child: _EffectsSettings(),
             ),
           ),
           const SizedBox(height: MomentDims.lg),
@@ -198,6 +212,85 @@ class _NotificationSection extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// App-wide defaults for the animated event backgrounds; each event can still
+/// override them in its own "Background & Effects" section.
+class _EffectsSettings extends ConsumerWidget {
+  const _EffectsSettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(animationsEnabledProvider);
+    final level = ref.watch(motionLevelProvider);
+    final def = ref.watch(defaultThemeProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Hiệu ứng chuyển động'),
+          subtitle: const Text('Tắt để mọi nền chỉ hiện tĩnh, tiết kiệm pin'),
+          value: enabled,
+          onChanged: (v) => ref.read(animationsEnabledProvider.notifier).set(v),
+        ),
+        Text('Cường độ', style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: MomentDims.sm),
+        Wrap(
+          spacing: MomentDims.sm,
+          children: [
+            for (final l in MotionLevel.values)
+              ChoiceChip(
+                label: Text(switch (l) {
+                  MotionLevel.low => 'Thấp',
+                  MotionLevel.medium => 'Vừa',
+                  MotionLevel.high => 'Cao',
+                }),
+                selected: level == l,
+                side: BorderSide.none,
+                onSelected: enabled
+                    ? (_) => ref.read(motionLevelProvider.notifier).set(l)
+                    : null,
+              ),
+          ],
+        ),
+        const SizedBox(height: MomentDims.md),
+        Text(
+          'Chủ đề mặc định cho sự kiện mới',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: MomentDims.sm),
+        Wrap(
+          spacing: MomentDims.sm,
+          runSpacing: MomentDims.sm,
+          children: [
+            ChoiceChip(
+              label: const Text('Tự động'),
+              selected: def == themeAuto,
+              side: BorderSide.none,
+              onSelected: (_) =>
+                  ref.read(defaultThemeProvider.notifier).set(themeAuto),
+            ),
+            ChoiceChip(
+              label: const Text('Liquid Glass'),
+              selected: def == themeDefault,
+              side: BorderSide.none,
+              onSelected: (_) =>
+                  ref.read(defaultThemeProvider.notifier).set(themeDefault),
+            ),
+            for (final t in builtInThemes)
+              ChoiceChip(
+                label: Text(t.name),
+                selected: def == t.id,
+                side: BorderSide.none,
+                onSelected: (_) =>
+                    ref.read(defaultThemeProvider.notifier).set(t.id),
+              ),
+          ],
         ),
       ],
     );

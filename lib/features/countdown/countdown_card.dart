@@ -10,7 +10,6 @@ import '../../domain/event_theme/event_theme.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/moment_tokens.dart';
-import '../../core/theme/presets.dart';
 import '../../core/widgets/emoji.dart';
 import '../../core/widgets/countdown_display.dart';
 import '../../domain/entities/entities.dart';
@@ -43,8 +42,10 @@ class CountdownBackground extends ConsumerWidget {
     final enabled = ref.watch(animationsEnabledProvider);
     final theme = themeForCountdown(countdown, ref.watch(defaultThemeProvider));
     final profile = MotionProfile.resolve(
-      enabled: enabled,
-      level: ref.watch(motionLevelProvider),
+      enabled: enabled && (countdown.animationEnabled ?? true),
+      level:
+          motionLevelFromName(countdown.animationIntensity) ??
+          ref.watch(motionLevelProvider),
       reduceMotion: MediaQuery.disableAnimationsOf(context),
       powerSave: ref.watch(powerSaveProvider),
     );
@@ -52,9 +53,7 @@ class CountdownBackground extends ConsumerWidget {
       countdown.targetAt,
       now ?? ref.watch(clockProvider)(),
     );
-    // Turning animation off keeps the themed look, just still; a theme of
-    // "none" removes it entirely.
-    final themed = theme != null;
+    // Turning animation off keeps the themed look, just still.
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Stack(
@@ -63,13 +62,7 @@ class CountdownBackground extends ConsumerWidget {
           Positioned.fill(
             child: hasImage
                 ? Image.file(file, fit: BoxFit.cover)
-                : themed
-                ? const SizedBox.shrink()
-                : DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: gradientAt(countdown.gradientIndex),
-                    ),
-                  ),
+                : const SizedBox.shrink(),
           ),
           if (hasImage)
             Positioned.fill(
@@ -86,16 +79,15 @@ class CountdownBackground extends ConsumerWidget {
                 ),
               ),
             ),
-          if (themed)
-            Positioned.fill(
-              child: EventBackground(
-                theme: theme,
-                phase: phase,
-                profile: profile,
-                drawBase: !hasImage,
-                scrim: hasImage ? BackgroundScrim.none : scrim,
-              ),
+          Positioned.fill(
+            child: EventBackground(
+              theme: theme,
+              phase: phase,
+              profile: profile,
+              drawBase: !hasImage,
+              scrim: hasImage ? BackgroundScrim.none : scrim,
             ),
+          ),
           child,
         ],
       ),

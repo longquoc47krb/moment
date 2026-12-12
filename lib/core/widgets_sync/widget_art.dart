@@ -19,17 +19,18 @@ class WidgetArtSettings {
   const WidgetArtSettings({required this.defaultTheme, required this.animated});
   final String defaultTheme;
   final bool animated;
-
-  int get frames => animated ? 3 : 1;
 }
+
+/// 3 fading frames when this event animates, otherwise one still picture.
+int widgetArtFrames(Countdown c, WidgetArtSettings s) =>
+    s.animated && (c.animationEnabled ?? true) ? 3 : 1;
 
 /// Max countdowns that get artwork (the snapshot carries more).
 const widgetArtMax = 6;
 
 /// Name shared with the Kotlin side: files are `<id>_<size>_<mode>_<frame>.png`
 /// with size s|w and mode l|d, in `files/widget_art/`.
-String? widgetArtId(Countdown c, WidgetArtSettings s) =>
-    themeForCountdown(c, s.defaultTheme) == null ? null : 'c${c.id}';
+String widgetArtId(Countdown c, WidgetArtSettings s) => 'c${c.id}';
 
 const _frameTimes = [2.0, 6.5, 11.0];
 const _small = ui.Size(300, 300);
@@ -103,21 +104,20 @@ class FileWidgetArtRenderer implements WidgetArtRenderer {
     final keep = <String>{};
     for (final c in countdowns.take(widgetArtMax)) {
       final id = widgetArtId(c, settings);
-      if (id == null) continue;
       keep.add(id);
-      final theme = themeForCountdown(c, settings.defaultTheme)!;
+      final theme = themeForCountdown(c, settings.defaultTheme);
       final phase = phaseFor(c.targetAt, now);
       final stamp =
           '${theme.id}|${theme.light.join(',')}|${theme.sprites.length}|'
           '${theme.scenes.map((e) => e.name).join(',')}|${phase.name}|'
-          '${settings.frames}|v1';
+          '${widgetArtFrames(c, settings)}|v1';
       final stampFile = File('${dir.path}/$id.stamp');
       if (stampFile.existsSync() && stampFile.readAsStringSync() == stamp) {
         continue;
       }
       await SpriteCache.instance.ensure(theme.sprites);
       for (final dark in [false, true]) {
-        for (var f = 0; f < settings.frames; f++) {
+        for (var f = 0; f < widgetArtFrames(c, settings); f++) {
           for (final wide in [false, true]) {
             final bytes = await renderWidgetArtFrame(
               theme: theme,

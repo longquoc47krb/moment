@@ -453,6 +453,31 @@ class $CountdownsTable extends Countdowns
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _animationEnabledMeta = const VerificationMeta(
+    'animationEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> animationEnabled = GeneratedColumn<bool>(
+    'animation_enabled',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("animation_enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _animationIntensityMeta =
+      const VerificationMeta('animationIntensity');
+  @override
+  late final GeneratedColumn<String> animationIntensity =
+      GeneratedColumn<String>(
+        'animation_intensity',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -486,6 +511,8 @@ class $CountdownsTable extends Countdowns
     remindBeforeMinutes,
     themeId,
     themeJson,
+    animationEnabled,
+    animationIntensity,
     createdAt,
   ];
   @override
@@ -626,6 +653,24 @@ class $CountdownsTable extends Countdowns
         themeJson.isAcceptableOrUnknown(data['theme_json']!, _themeJsonMeta),
       );
     }
+    if (data.containsKey('animation_enabled')) {
+      context.handle(
+        _animationEnabledMeta,
+        animationEnabled.isAcceptableOrUnknown(
+          data['animation_enabled']!,
+          _animationEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('animation_intensity')) {
+      context.handle(
+        _animationIntensityMeta,
+        animationIntensity.isAcceptableOrUnknown(
+          data['animation_intensity']!,
+          _animationIntensityMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -725,6 +770,14 @@ class $CountdownsTable extends Countdowns
         DriftSqlType.string,
         data['${effectivePrefix}theme_json'],
       ),
+      animationEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}animation_enabled'],
+      ),
+      animationIntensity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}animation_intensity'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -764,6 +817,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
   final Value<int?> remindBeforeMinutes;
   final Value<String?> themeId;
   final Value<String?> themeJson;
+  final Value<bool?> animationEnabled;
+  final Value<String?> animationIntensity;
   final Value<DateTime> createdAt;
   const CountdownsCompanion({
     this.id = const Value.absent(),
@@ -786,6 +841,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
     this.remindBeforeMinutes = const Value.absent(),
     this.themeId = const Value.absent(),
     this.themeJson = const Value.absent(),
+    this.animationEnabled = const Value.absent(),
+    this.animationIntensity = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   CountdownsCompanion.insert({
@@ -809,6 +866,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
     this.remindBeforeMinutes = const Value.absent(),
     this.themeId = const Value.absent(),
     this.themeJson = const Value.absent(),
+    this.animationEnabled = const Value.absent(),
+    this.animationIntensity = const Value.absent(),
     required DateTime createdAt,
   }) : title = Value(title),
        targetAt = Value(targetAt),
@@ -836,6 +895,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
     Expression<int>? remindBeforeMinutes,
     Expression<String>? themeId,
     Expression<String>? themeJson,
+    Expression<bool>? animationEnabled,
+    Expression<String>? animationIntensity,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -860,6 +921,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
         'remind_before_minutes': remindBeforeMinutes,
       if (themeId != null) 'theme_id': themeId,
       if (themeJson != null) 'theme_json': themeJson,
+      if (animationEnabled != null) 'animation_enabled': animationEnabled,
+      if (animationIntensity != null) 'animation_intensity': animationIntensity,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -885,6 +948,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
     Value<int?>? remindBeforeMinutes,
     Value<String?>? themeId,
     Value<String?>? themeJson,
+    Value<bool?>? animationEnabled,
+    Value<String?>? animationIntensity,
     Value<DateTime>? createdAt,
   }) {
     return CountdownsCompanion(
@@ -908,6 +973,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
       remindBeforeMinutes: remindBeforeMinutes ?? this.remindBeforeMinutes,
       themeId: themeId ?? this.themeId,
       themeJson: themeJson ?? this.themeJson,
+      animationEnabled: animationEnabled ?? this.animationEnabled,
+      animationIntensity: animationIntensity ?? this.animationIntensity,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -977,6 +1044,12 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
     if (themeJson.present) {
       map['theme_json'] = Variable<String>(themeJson.value);
     }
+    if (animationEnabled.present) {
+      map['animation_enabled'] = Variable<bool>(animationEnabled.value);
+    }
+    if (animationIntensity.present) {
+      map['animation_intensity'] = Variable<String>(animationIntensity.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1006,6 +1079,8 @@ class CountdownsCompanion extends UpdateCompanion<Countdown> {
           ..write('remindBeforeMinutes: $remindBeforeMinutes, ')
           ..write('themeId: $themeId, ')
           ..write('themeJson: $themeJson, ')
+          ..write('animationEnabled: $animationEnabled, ')
+          ..write('animationIntensity: $animationIntensity, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3292,6 +3367,8 @@ typedef $$CountdownsTableCreateCompanionBuilder = CountdownsCompanion Function({
   Value<int?> remindBeforeMinutes,
   Value<String?> themeId,
   Value<String?> themeJson,
+  Value<bool?> animationEnabled,
+  Value<String?> animationIntensity,
   required DateTime createdAt,
 });
 typedef $$CountdownsTableUpdateCompanionBuilder = CountdownsCompanion Function({
@@ -3315,6 +3392,8 @@ typedef $$CountdownsTableUpdateCompanionBuilder = CountdownsCompanion Function({
   Value<int?> remindBeforeMinutes,
   Value<String?> themeId,
   Value<String?> themeJson,
+  Value<bool?> animationEnabled,
+  Value<String?> animationIntensity,
   Value<DateTime> createdAt,
 });
 
@@ -3446,6 +3525,16 @@ class $$CountdownsTableFilterComposer
 
   ColumnFilters<String> get themeJson => $composableBuilder(
     column: $table.themeJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get animationEnabled => $composableBuilder(
+    column: $table.animationEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get animationIntensity => $composableBuilder(
+    column: $table.animationIntensity,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3582,6 +3671,16 @@ class $$CountdownsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get animationEnabled => $composableBuilder(
+    column: $table.animationEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get animationIntensity => $composableBuilder(
+    column: $table.animationIntensity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3690,6 +3789,16 @@ class $$CountdownsTableAnnotationComposer
   GeneratedColumn<String> get themeJson =>
       $composableBuilder(column: $table.themeJson, builder: (column) => column);
 
+  GeneratedColumn<bool> get animationEnabled => $composableBuilder(
+    column: $table.animationEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get animationIntensity => $composableBuilder(
+    column: $table.animationIntensity,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -3765,6 +3874,8 @@ class $$CountdownsTableTableManager
                 Value<int?> remindBeforeMinutes = const Value.absent(),
                 Value<String?> themeId = const Value.absent(),
                 Value<String?> themeJson = const Value.absent(),
+                Value<bool?> animationEnabled = const Value.absent(),
+                Value<String?> animationIntensity = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => CountdownsCompanion(
                 id: id,
@@ -3787,6 +3898,8 @@ class $$CountdownsTableTableManager
                 remindBeforeMinutes: remindBeforeMinutes,
                 themeId: themeId,
                 themeJson: themeJson,
+                animationEnabled: animationEnabled,
+                animationIntensity: animationIntensity,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -3811,6 +3924,8 @@ class $$CountdownsTableTableManager
                 Value<int?> remindBeforeMinutes = const Value.absent(),
                 Value<String?> themeId = const Value.absent(),
                 Value<String?> themeJson = const Value.absent(),
+                Value<bool?> animationEnabled = const Value.absent(),
+                Value<String?> animationIntensity = const Value.absent(),
                 required DateTime createdAt,
               }) => CountdownsCompanion.insert(
                 id: id,
@@ -3833,6 +3948,8 @@ class $$CountdownsTableTableManager
                 remindBeforeMinutes: remindBeforeMinutes,
                 themeId: themeId,
                 themeJson: themeJson,
+                animationEnabled: animationEnabled,
+                animationIntensity: animationIntensity,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

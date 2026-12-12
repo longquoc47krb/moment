@@ -39,6 +39,8 @@ class DriftCountdownRepository implements CountdownRepository {
     remindBeforeMinutes: Value(c.remindBeforeMinutes),
     themeId: Value(c.themeId),
     themeJson: Value(c.themeJson),
+    animationEnabled: Value(c.animationEnabled),
+    animationIntensity: Value(c.animationIntensity),
     createdAt: Value(c.createdAt),
   );
 

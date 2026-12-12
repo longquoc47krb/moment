@@ -51,25 +51,34 @@ private fun addTaskRows(ctx: Context, parent: RemoteViews, listId: Int, tasks: L
 
 abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
     override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.w_countdown)
+        val v = RemoteViews(ctx.packageName, if (wide) R.layout.w_countdown_wide else R.layout.w_countdown_small)
         val list = snap?.upcomingCountdowns().orEmpty()
         val chosen = WidgetConfig.countdownFor(ctx, widgetId)
-        val item = list.firstOrNull { it.id == chosen } ?: list.firstOrNull()
+        val item = snap?.countdowns?.firstOrNull { it.id == chosen } ?: list.firstOrNull()
         if (item == null) {
-            v.setTextViewText(R.id.title, if (snap == null) "Mở Moment để bắt đầu" else "Chưa có đếm ngược")
+            if (wide) v.setTextViewText(R.id.title, if (snap == null) "Mở Moment để bắt đầu" else "Chưa có đếm ngược")
             v.setTextViewText(R.id.number, "+")
-            v.setTextViewText(R.id.unit, "")
+            v.setTextViewText(R.id.unit, if (wide) "" else "CHƯA CÓ ĐẾM NGƯỢC")
             v.setTextViewText(R.id.date, "Chạm để tạo")
             v.openOnTap(ctx, R.id.root, "moment://new/countdown")
             return v
         }
         val days = daysUntil(item.targetMs)
-        v.setTextViewText(R.id.title, item.title)
-        v.setTextViewText(R.id.number, if (days == 0L) "Hôm nay" else days.toString())
-        v.setTextViewText(R.id.unit, if (days == 0L) "" else "ngày")
-        v.setTextViewText(R.id.date, if (wide) fmtDate(item.targetMs) else "")
+        val big = when { days == 0L -> "HÔM NAY"; days < 0 -> "ĐÃ DIỄN RA"; else -> days.toString() }
+        v.setTextViewText(R.id.number, big)
+        v.setTextViewText(R.id.unit, when { days > 0 -> "NGÀY CÒN LẠI"; days < 0 -> "${-days} NGÀY TRƯỚC"; else -> "" })
+        if (wide) {
+            v.setTextViewText(R.id.title, item.title)
+            v.setTextViewText(R.id.date, "${weekdayName(dayOf(item.targetMs))}, ${fmtDate(item.targetMs)}")
+        } else {
+            v.setTextViewText(R.id.date, "${item.title} · ${fmtDate(item.targetMs)}")
+        }
         applyArt(ctx, v, item)
         v.openOnTap(ctx, R.id.root, "moment://countdown/${item.id}")
+        if (wide) {
+            v.openOnTap(ctx, R.id.zone_number, "moment://countdowns/all")
+            v.openOnTap(ctx, R.id.zone_info, "moment://countdown/${item.id}/edit")
+        }
         return v
     }
 

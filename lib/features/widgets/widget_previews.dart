@@ -210,46 +210,103 @@ class _CountdownBody extends StatelessWidget {
     final c = data.countdown;
     if (c == null) return _empty('Chưa có đếm ngược', color: _white70);
     final days = dateOnly(c.targetAt).difference(dateOnly(data.now)).inDays;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            EmojiIcon(emojiAt(c.iconIndex), size: wide ? 26 : 22),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                c.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: _s(16, color: Colors.white, bold: true),
+    if (!wide) {
+      final big = days == 0 ? 'HÔM NAY' : (days < 0 ? 'ĐÃ DIỄN RA' : '$days');
+      return Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  big,
+                  maxLines: 1,
+                  style: _s(days > 0 ? 72 : 30, color: Colors.white, bold: true)
+                      .copyWith(fontWeight: FontWeight.w900),
+                ),
               ),
             ),
-          ],
-        ),
-        const Spacer(),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
+          ),
+          if (days != 0)
             Text(
-              days == 0 ? 'Hôm nay' : '$days',
-              style: _s(days == 0 ? 28 : 38, color: Colors.white, bold: true),
+              days > 0 ? 'NGÀY CÒN LẠI' : '${-days} NGÀY TRƯỚC',
+              style: _s(11, color: _white70, bold: true)
+                  .copyWith(letterSpacing: 1.2),
             ),
-            if (days > 0) ...[
-              const SizedBox(width: 6),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('ngày', style: _s(16, color: _white70)),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${c.title} · ${formatDate(c.targetAt)}',
+              maxLines: 1,
+              style: _s(12, color: Colors.white, bold: true),
+            ),
+          ),
+        ],
+      );
+    }
+    final big = days == 0 ? 'HÔM NAY' : (days < 0 ? 'ĐÃ DIỄN RA' : '$days');
+    return Row(
+      children: [
+        Expanded(
+          flex: 38,
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      big,
+                      maxLines: 1,
+                      style: _s(days > 0 ? 64 : 26, color: Colors.white, bold: true)
+                          .copyWith(fontWeight: FontWeight.w900),
+                    ),
+                  ),
+                ),
               ),
+              if (days != 0)
+                Text(
+                  days > 0 ? 'NGÀY CÒN LẠI' : '${-days} NGÀY TRƯỚC',
+                  style: _s(10, color: _white70, bold: true)
+                      .copyWith(letterSpacing: 1),
+                ),
             ],
-          ],
+          ),
         ),
-        if (wide) Text(formatDate(c.targetAt), style: _s(14, color: _white70)),
+        Expanded(
+          flex: 40,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  c.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: _s(18, color: Colors.white, bold: true),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_weekdayVi(c.targetAt)}, ${formatDate(c.targetAt)}',
+                  maxLines: 2,
+                  style: _s(12, color: _white70),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Spacer(flex: 22),
       ],
     );
   }
 }
+
+String _weekdayVi(DateTime d) => const [
+      'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật',
+    ][d.weekday - 1];
 
 Widget _taskRow(Task t, DateTime now) {
   final overdue = t.dueAt != null && t.dueAt!.isBefore(now);

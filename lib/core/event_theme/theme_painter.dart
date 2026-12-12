@@ -116,16 +116,34 @@ class ThemePainter extends CustomPainter {
     if (size.isEmpty) return;
     final t = _t;
     final short = math.min(size.width, size.height);
+    final saved = canvas.getSaveCount();
     canvas.save();
     canvas.clipRect(Offset.zero & size);
+    try {
+      _paintTheme(canvas, size, short, t);
+    } catch (_) {
+      // Never leave a card blank: fall back to the default Liquid Glass look.
+      canvas.restoreToCount(saved + 1);
+      _gradient(canvas, size, t);
+      _liquidGlass(canvas, size, short, t);
+    }
+    _glassOverlay(canvas, size);
+    canvas.restoreToCount(saved);
+  }
+
+  void _paintTheme(Canvas canvas, Size size, double short, double t) {
     if (drawBase) _gradient(canvas, size, t);
     _ambient(canvas, size, t);
     for (final s in theme.scenes) {
       switch (s) {
+        case SceneKind.liquidGlass:
+          _liquidGlass(canvas, size, short, t);
         case SceneKind.sunGlow:
           _sunGlow(canvas, size, short, t);
         case SceneKind.bokeh:
           _bokeh(canvas, size, short, t);
+        case SceneKind.sea:
+          _sea(canvas, size, short, t);
         case SceneKind.clouds:
           _clouds(canvas, size, short, t);
         case SceneKind.branch:
@@ -164,7 +182,132 @@ class ThemePainter extends CustomPainter {
         Paint()..color = const Color(0x22000000),
       );
     }
+  }
+
+  /// Top-most glass layer shared by every theme: a soft light falling from
+  /// the top edge, like a pane of glass over the scene.
+  void _glassOverlay(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset(0, 0) & Size(size.width, size.height * 0.45),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, size.height * 0.45),
+          [
+            Colors.white.withValues(alpha: dark ? 0.06 : 0.13),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ),
+    );
+  }
+
+  /// Fluid gradient blobs, a slow refraction band, floating glass discs and
+  /// tiny lights — the default theme, no event illustration.
+  void _liquidGlass(Canvas canvas, Size size, double short, double t) {
+    final raw = dark ? theme.dark : theme.light;
+    final cols = [
+      for (final c in raw)
+        Color.lerp(Color(c), Colors.white, dark ? 0.12 : 0.3)!,
+    ];
+    final big = math.max(size.width, size.height);
+    for (var i = 0; i < 3; i++) {
+      final c = Offset(
+        size.width * (0.5 + 0.4 * math.sin(t * 0.11 + i * 2.1)),
+        size.height * (0.5 + 0.38 * math.cos(t * 0.09 + i * 1.7)),
+      );
+      final r = big * (0.5 + 0.1 * i);
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = ui.Gradient.radial(c, r, [
+            cols[i % cols.length].withValues(alpha: dark ? 0.32 : 0.5),
+            cols[i % cols.length].withValues(alpha: 0),
+          ]),
+      );
+    }
+    // Light refraction: a pale band drifting across the glass.
+    final x = size.width * (((t * 0.03) % 1.7) - 0.35);
+    canvas.save();
+    canvas.translate(x, size.height / 2);
+    canvas.rotate(-0.38);
+    final bandW = size.width * 0.22;
+    final band = Rect.fromCenter(
+      center: Offset.zero,
+      width: bandW,
+      height: big * 2,
+    );
+    canvas.drawRect(
+      band,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          band.centerLeft,
+          band.centerRight,
+          [
+            Colors.white.withValues(alpha: 0),
+            Colors.white.withValues(alpha: dark ? 0.07 : 0.16),
+            Colors.white.withValues(alpha: 0),
+          ],
+          const [0.0, 0.5, 1.0],
+        ),
+    );
     canvas.restore();
+    // Floating glass discs with a rim and a highlight.
+    final discs = (4 * math.max(density, 0.6)).round().clamp(3, 6);
+    for (var i = 0; i < discs; i++) {
+      final r = math.Random(900 + i);
+      final radius = short * (0.07 + r.nextDouble() * 0.1);
+      final c = Offset(
+        size.width * (0.1 + r.nextDouble() * 0.85),
+        size.height * (0.15 + r.nextDouble() * 0.7) +
+            math.sin(t * 0.5 + i * 1.9) * short * 0.03,
+      );
+      canvas.drawCircle(
+        c,
+        radius,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            c - Offset(radius * 0.3, radius * 0.3),
+            radius * 1.2,
+            [
+              Colors.white.withValues(alpha: dark ? 0.1 : 0.2),
+              Colors.white.withValues(alpha: dark ? 0.02 : 0.05),
+            ],
+          ),
+      );
+      canvas.drawCircle(
+        c,
+        radius,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.3),
+      );
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: radius * 0.78),
+        math.pi * 1.05,
+        math.pi * 0.35,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 2
+          ..color = Colors.white.withValues(alpha: dark ? 0.3 : 0.55),
+      );
+    }
+    // Tiny drifting lights.
+    final dots = (14 * density * _intensity).round().clamp(4, 30);
+    for (var i = 0; i < dots; i++) {
+      final r = math.Random(1200 + i);
+      final p = (r.nextDouble() + t * (0.01 + r.nextDouble() * 0.015)) % 1.0;
+      final a =
+          (0.2 + 0.35 * (0.5 + 0.5 * math.sin(t * 1.2 + i))) * (dark ? 0.8 : 1);
+      canvas.drawCircle(
+        Offset(size.width * r.nextDouble(), size.height * (1.05 - p * 1.1)),
+        1.1 + r.nextDouble() * 1.6,
+        Paint()..color = Colors.white.withValues(alpha: a),
+      );
+    }
   }
 
   // ------------------------------------------------------------ base layers
@@ -405,24 +548,203 @@ class ThemePainter extends CustomPainter {
 
   // ------------------------------------------------------------ scene pieces
 
-  void _plane(Canvas canvas, Size size, double short, double t) {
-    final prog = (t / 16 + 0.25) % 1.0;
-    final x = size.width * (-0.15 + prog * 1.3);
-    final y = size.height * (0.62 - prog * 0.3);
-    final w = short * 0.2;
-    final tail = Offset(x - w * 1.6, y + w * 0.5);
-    canvas.drawLine(
-      tail,
-      Offset(x - w * 0.3, y + w * 0.1),
+  /// Horizon band: pale sea, slow ripples and far islands (slowest layer).
+  void _sea(Canvas canvas, Size size, double short, double t) {
+    final h = size.height;
+    final w = size.width;
+    final horizon = h * 0.82;
+    final k = dark ? 0.55 : 1.0;
+    canvas.drawRect(
+      Rect.fromLTRB(0, horizon, w, h),
       Paint()
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round
-        ..shader = ui.Gradient.linear(tail, Offset(x, y), [
-          Colors.white.withValues(alpha: 0),
-          Colors.white.withValues(alpha: 0.7),
+        ..shader = ui.Gradient.linear(Offset(0, horizon), Offset(0, h), [
+          const Color(0xFF4FC3D9).withValues(alpha: 0.55 * k),
+          const Color(0xFF1F6FB5).withValues(alpha: 0.7 * k),
         ]),
     );
-    _sprite(canvas, 'airplane', Offset(x, y), w, -0.1, 1);
+    // Islands: two humps drifting at ~1/6 of the cloud speed, wrapping offscreen.
+    for (var i = 0; i < 2; i++) {
+      final iw = short * (0.32 + i * 0.12);
+      final span = w + iw * 2;
+      final x = ((i * 0.55 + t * 0.0025) % 1.0) * span - iw;
+      final path = Path()
+        ..moveTo(x, horizon + 1)
+        ..quadraticBezierTo(x + iw * 0.3, horizon - iw * 0.2, x + iw * 0.55, horizon - iw * 0.09)
+        ..quadraticBezierTo(x + iw * 0.8, horizon - iw * 0.16, x + iw, horizon + 1)
+        ..close();
+      canvas.drawPath(
+        path,
+        Paint()..color = const Color(0xFF2E7D8C).withValues(alpha: 0.45 * k),
+      );
+    }
+    // Ripples: thin lines whose phase slides, a few per band, no allocation of images.
+    final rp = Paint()
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (var row = 0; row < 3; row++) {
+      final y = horizon + (h - horizon) * (0.25 + row * 0.28);
+      rp.color = Colors.white.withValues(alpha: (0.30 - row * 0.07) * k);
+      final path = Path()..moveTo(0, y);
+      for (var x = 0.0; x <= w; x += w / 14) {
+        path.lineTo(
+          x,
+          y + math.sin(x / short * 7 + t * (0.6 + row * 0.15) + row) * 1.6,
+        );
+      }
+      canvas.drawPath(path, rp);
+    }
+    // Sun glint on the water.
+    canvas.drawRect(
+      Rect.fromLTRB(w * 0.72, horizon, w * 0.98, h),
+      Paint()
+        ..shader = ui.Gradient.linear(Offset(0, horizon), Offset(0, h), [
+          Colors.white.withValues(alpha: 0.22 * k),
+          Colors.white.withValues(alpha: 0),
+        ]),
+    );
+  }
+
+  /// Side-profile airliner flying left to right at constant altitude, entering
+  /// and leaving fully off-screen so the loop has no visible reset.
+  void _plane(Canvas canvas, Size size, double short, double t) {
+    final pw = math.min(short * 0.5, size.width * 0.42);
+    const period = 26.0;
+    final prog = (t / period + 0.2) % 1.0;
+    final x = -pw * 1.3 + prog * (size.width + pw * 2.6);
+    final y = size.height * 0.3 + math.sin(t * 0.9) * pw * 0.012;
+    canvas.save();
+    canvas.translate(x, y);
+    canvas.rotate(math.sin(t * 0.7) * 0.006); // subtle sway, stays side-on
+    _drawAirliner(canvas, pw);
+    canvas.restore();
+  }
+
+  void _drawAirliner(Canvas canvas, double L) {
+    final u = L / 100; // 100 units from tail (-60) to nose (+40)
+    Offset p(double px, double py) => Offset(px * u, py * u);
+    // Contrail behind the tail.
+    final tailPt = p(-62, 0);
+    canvas.drawLine(
+      tailPt,
+      tailPt + Offset(-L * 1.6, 0),
+      Paint()
+        ..strokeWidth = math.max(2.0, u * 3.2)
+        ..strokeCap = StrokeCap.round
+        ..shader = ui.Gradient.linear(tailPt, tailPt + Offset(-L * 1.6, 0), [
+          Colors.white.withValues(alpha: 0.55),
+          Colors.white.withValues(alpha: 0),
+        ]),
+    );
+    final white = Paint()..color = const Color(0xFFF7FAFF);
+    final shade = Paint()..color = const Color(0xFFC9D7EA);
+    final accent = Paint()..color = const Color(0xFF2F7DF0);
+    // Far-side wing hint (behind the body).
+    canvas.drawPath(
+      Path()
+        ..moveTo(p(-8, 4).dx, p(-8, 4).dy)
+        ..lineTo(p(-30, 18).dx, p(-30, 18).dy)
+        ..lineTo(p(-22, 18).dx, p(-22, 18).dy)
+        ..lineTo(p(6, 4).dx, p(6, 4).dy)
+        ..close(),
+      shade,
+    );
+    // Vertical tail fin.
+    canvas.drawPath(
+      Path()
+        ..moveTo(p(-44, -4).dx, p(-44, -4).dy)
+        ..lineTo(p(-62, -28).dx, p(-62, -28).dy)
+        ..lineTo(p(-52, -28).dx, p(-52, -28).dy)
+        ..lineTo(p(-30, -4).dx, p(-30, -4).dy)
+        ..close(),
+      accent,
+    );
+    // Horizontal stabiliser.
+    canvas.drawPath(
+      Path()
+        ..moveTo(p(-48, 2).dx, p(-48, 2).dy)
+        ..lineTo(p(-62, 8).dx, p(-62, 8).dy)
+        ..lineTo(p(-52, 8).dx, p(-52, 8).dy)
+        ..lineTo(p(-34, 3).dx, p(-34, 3).dy)
+        ..close(),
+      shade,
+    );
+    // Fuselage: long capsule, tapered tail, rounded nose.
+    final body = Path()
+      ..moveTo(p(-62, -3).dx, p(-62, -3).dy)
+      ..quadraticBezierTo(p(-50, -11).dx, p(-50, -11).dy, p(-30, -11).dx, p(-30, -11).dy)
+      ..lineTo(p(22, -11).dx, p(22, -11).dy)
+      ..quadraticBezierTo(p(42, -10).dx, p(42, -10).dy, p(42, 1).dx, p(42, 1).dy)
+      ..quadraticBezierTo(p(40, 11).dx, p(40, 11).dy, p(20, 11).dx, p(20, 11).dy)
+      ..lineTo(p(-32, 11).dx, p(-32, 11).dy)
+      ..quadraticBezierTo(p(-52, 9).dx, p(-52, 9).dy, p(-62, 3).dx, p(-62, 3).dy)
+      ..close();
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = ui.Gradient.linear(p(0, -11), p(0, 11), const [
+          Color(0xFFFFFFFF),
+          Color(0xFFE3ECF8),
+          Color(0xFFB9CAE3),
+        ], const [0, 0.6, 1]),
+    );
+    // Blue cheat line along the belly.
+    canvas.drawRect(
+      Rect.fromPoints(p(-48, 4), p(36, 6.2)),
+      accent,
+    );
+    // Cockpit + passenger windows.
+    final win = Paint()..color = const Color(0xFF27456E);
+    canvas.drawPath(
+      Path()
+        ..moveTo(p(30, -6).dx, p(30, -6).dy)
+        ..lineTo(p(38, -6).dx, p(38, -6).dy)
+        ..quadraticBezierTo(p(40, -3).dx, p(40, -3).dy, p(38, -1.5).dx, p(38, -1.5).dy)
+        ..lineTo(p(30, -1.5).dx, p(30, -1.5).dy)
+        ..close(),
+      win,
+    );
+    for (var i = 0; i < 14; i++) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: p(-40 + i * 4.6, -3), width: 2.4 * u, height: 3.2 * u),
+          Radius.circular(u),
+        ),
+        win,
+      );
+    }
+    // Near wing, swept back, with engine nacelle beneath.
+    canvas.drawPath(
+      Path()
+        ..moveTo(p(-4, 4).dx, p(-4, 4).dy)
+        ..lineTo(p(-32, 24).dx, p(-32, 24).dy)
+        ..lineTo(p(-22, 24).dx, p(-22, 24).dy)
+        ..lineTo(p(14, 5).dx, p(14, 5).dy)
+        ..close(),
+      white,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(p(-4, 4).dx, p(-4, 4).dy)
+        ..lineTo(p(-32, 24).dx, p(-32, 24).dy)
+        ..lineTo(p(-29, 24).dx, p(-29, 24).dy)
+        ..lineTo(p(0, 5).dx, p(0, 5).dy)
+        ..close(),
+      shade,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: p(-6, 15), width: 17 * u, height: 7.5 * u),
+        Radius.circular(3.6 * u),
+      ),
+      Paint()..color = const Color(0xFFD5DFEE),
+    );
+    canvas.drawCircle(p(2.6, 15), 3.1 * u, Paint()..color = const Color(0xFF6C7F9E));
+    // Light sweep on the fuselage.
+    canvas.drawRect(
+      Rect.fromPoints(p(-20, -11), p(-8, 0)),
+      Paint()..color = Colors.white.withValues(alpha: 0.35),
+    );
   }
 
   void _flag(Canvas canvas, Size size, double short, double t) {

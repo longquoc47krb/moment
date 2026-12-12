@@ -7,7 +7,7 @@
     android:resizeMode="none"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
-    android:initialLayout="@layout/w_countdown"
+    android:initialLayout="@layout/w_countdown_wide"
     android:previewImage="@drawable/w_preview_countdown_wide"
     android:description="@string/w_desc_countdown"
     android:configure="com.moment.moment.CountdownConfigureActivity"

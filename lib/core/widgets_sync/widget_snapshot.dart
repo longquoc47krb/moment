@@ -123,11 +123,9 @@ Map<String, Object?> buildWidgetSnapshot({
           'title': c.title,
           'targetMs': c.targetAt.millisecondsSinceEpoch,
           'pinned': c.isPinned,
-          if (art != null &&
-              i < widgetArtMax &&
-              widgetArtId(c, art) != null) ...{
+          if (art != null && i < widgetArtMax) ...{
             'art': widgetArtId(c, art),
-            'frames': art.frames,
+            'frames': widgetArtFrames(c, art),
           },
         },
     ],

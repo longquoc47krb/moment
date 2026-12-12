@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg_gradient">
+  <ImageView android:id="@+id/bg_static" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:importantForAccessibility="no" />
+  <ViewFlipper android:id="@+id/bg_flip" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="5000" android:inAnimation="@android:anim/fade_in" android:outAnimation="@android:anim/fade_out" android:visibility="gone">
+    <ImageView android:id="@+id/bg_f0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/bg_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/bg_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+  </ViewFlipper>
+  <!-- Scrim is darker on the left (text) and clears on the right so the artwork stays visible. -->
+  <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_glass_scrim_wide" android:importantForAccessibility="no" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:paddingTop="10dp" android:paddingBottom="10dp" android:paddingStart="14dp" android:paddingEnd="8dp">
+    <LinearLayout android:id="@+id/zone_number" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="38" android:orientation="vertical" android:gravity="center_horizontal">
+      <TextView android:id="@+id/number" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:fontFamily="sans-serif-black" android:textStyle="bold" android:textColor="@color/w_white" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="22sp" android:autoSizeMaxTextSize="76sp" android:autoSizeStepGranularity="2sp" android:shadowColor="#66000000" android:shadowDy="2" android:shadowRadius="6" />
+      <TextView android:id="@+id/unit" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.1" android:textColor="@color/w_white70" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/zone_info" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="40" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="10dp">
+      <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="@color/w_white" android:maxLines="2" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="20sp" android:autoSizeStepGranularity="1sp" />
+      <TextView android:id="@+id/date" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/w_white70" android:maxLines="2" android:ellipsize="end" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="22" />
+  </LinearLayout>
+</FrameLayout>

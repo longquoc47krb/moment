@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg_gradient">
+  <ImageView android:id="@+id/bg_static" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:importantForAccessibility="no" />
+  <ViewFlipper android:id="@+id/bg_flip" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="5000" android:inAnimation="@android:anim/fade_in" android:outAnimation="@android:anim/fade_out" android:visibility="gone">
+    <ImageView android:id="@+id/bg_f0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/bg_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <ImageView android:id="@+id/bg_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+  </ViewFlipper>
+  <!-- Keeps the number readable on any artwork, plus a thin glass rim. -->
+  <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_glass_scrim" android:importantForAccessibility="no" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="8dp" android:paddingBottom="10dp">
+    <TextView android:id="@+id/number" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textStyle="bold" android:fontFamily="sans-serif-black" android:textColor="@color/w_white" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="24sp" android:autoSizeMaxTextSize="84sp" android:autoSizeStepGranularity="2sp" android:shadowColor="#66000000" android:shadowDy="2" android:shadowRadius="6" />
+    <TextView android:id="@+id/unit" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.12" android:textColor="@color/w_white70" android:maxLines="1" />
+    <TextView android:id="@+id/date" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:textStyle="bold" android:textColor="@color/w_white" android:maxLines="1" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="12sp" android:autoSizeStepGranularity="1sp" />
+  </LinearLayout>
+</FrameLayout>

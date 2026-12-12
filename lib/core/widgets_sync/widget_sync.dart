@@ -136,6 +136,8 @@ String? routeFromWidgetUri(Uri? uri) {
   if (uri == null || uri.scheme != 'moment') return null;
   final seg = uri.pathSegments;
   switch (uri.host) {
+    case 'countdown' when seg.length == 2 && seg[1] == 'edit':
+      return '/countdown/${seg.first}/edit';
     case 'countdown' when seg.isNotEmpty:
       return '/countdown/${seg.first}';
     case 'task' when seg.isNotEmpty:
@@ -149,6 +151,8 @@ String? routeFromWidgetUri(Uri? uri) {
         'countdown' => '/countdown/new',
         _ => null,
       };
+    case 'countdowns':
+      return '/countdown';
     case 'calendar':
       return '/calendar';
   }

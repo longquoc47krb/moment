@@ -2,46 +2,15 @@
 //   flutter test test/screenshots_test.dart --update-goldens
 //
 // Sample data below exists ONLY in these tests (in-memory database).
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moment/core/theme/app_theme.dart';
 import 'package:moment/core/widgets/glass.dart';
 import 'package:moment/data/providers.dart';
 import 'package:moment/domain/entities/entities.dart';
 import 'package:moment/main.dart';
 
 import 'helpers.dart';
-
-/// Loads Roboto and the icon font from the Flutter SDK so text and icons
-/// render as real glyphs instead of placeholder boxes.
-Future<void> _loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'] ?? 'D:/Long/tools/flutter';
-  final dir = '$root/bin/cache/artifacts/material_fonts';
-  Future<void> register(String family, List<String> files) async {
-    final loader = FontLoader(family);
-    for (final f in files) {
-      final file = File('$dir/$f');
-      if (!file.existsSync())
-        throw StateError('Missing font file: ${file.path}');
-      loader.addFont(
-        Future.value(ByteData.sublistView(file.readAsBytesSync())),
-      );
-    }
-    await loader.load();
-  }
-
-  // flutter_test maps the family name "Roboto" to a placeholder font, so the
-  // real font is registered under another name and selected via AppTheme.
-  AppTheme.fontFamily = 'MomentTestRoboto';
-  await register('MomentTestRoboto', [
-    'roboto-regular.ttf',
-    'roboto-medium.ttf',
-    'roboto-bold.ttf',
-  ]);
-  await register('MaterialIcons', ['materialicons-regular.otf']);
-}
 
 Countdown _countdown(
   String title,
@@ -222,7 +191,7 @@ Future<void> _seed(WidgetTester tester, TestApp app) async {
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await _loadFonts();
+    await loadTestFonts();
   });
 
   Future<void> shot(String name) => expectLater(

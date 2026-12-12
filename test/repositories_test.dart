@@ -81,6 +81,42 @@ void main() {
       expect(list.length, 1);
     });
 
+    test('background theme and animation settings round-trip', () async {
+      final id = await repo.save(
+        newCountdown('Chuyến đi', DateTime(2027, 3, 1)).copyWith(
+          themeId: () => 'travel',
+          themeJson: () => '{"x":1}',
+          animationEnabled: () => false,
+          animationIntensity: () => 'high',
+        ),
+      );
+      var c = (await repo.watchById(id).first)!;
+      expect(c.themeId, 'travel');
+      expect(c.themeJson, '{"x":1}');
+      expect(c.animationEnabled, isFalse);
+      expect(c.animationIntensity, 'high');
+
+      // Changing the background leaves the rest of the event untouched.
+      await repo.save(
+        c.copyWith(
+          themeId: () => null,
+          animationEnabled: () => null,
+          animationIntensity: () => null,
+        ),
+      );
+      c = (await repo.watchById(id).first)!;
+      expect(c.themeId, isNull);
+      expect(c.animationEnabled, isNull);
+      expect(c.animationIntensity, isNull);
+      expect(c.title, 'Chuyến đi');
+      expect(c.targetAt, DateTime(2027, 3, 1));
+
+      // A duplicate keeps the background of the original.
+      await repo.save(c.copyWith(themeId: () => 'wedding'));
+      final copyId = await repo.duplicate(id);
+      expect((await repo.watchById(copyId).first)!.themeId, 'wedding');
+    });
+
     test('pinned events sort first, then by date', () async {
       await repo.save(newCountdown('B', DateTime(2027, 5, 1)));
       await repo.save(newCountdown('A', DateTime(2027, 3, 1)));

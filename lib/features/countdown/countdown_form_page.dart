@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'background_effects.dart';
 import '../../core/format.dart';
 import '../../core/theme/moment_tokens.dart';
 import '../../core/theme/presets.dart';
@@ -71,6 +72,7 @@ class _FormState extends ConsumerState<_Form> {
   late bool _pinned;
   late CountdownDisplayMode _mode;
   int? _remind;
+  late BackgroundChoice _bg;
   bool _saving = false;
 
   bool get _editing => widget.initial != null;
@@ -79,7 +81,10 @@ class _FormState extends ConsumerState<_Form> {
   void initState() {
     super.initState();
     final c = widget.initial;
-    _title = TextEditingController(text: c?.title ?? '');
+    _title = TextEditingController(text: c?.title ?? '')
+      ..addListener(() {
+        if (mounted) setState(() {});
+      });
     _desc = TextEditingController(text: c?.description ?? '');
     final base =
         c?.targetAt ??
@@ -105,6 +110,12 @@ class _FormState extends ConsumerState<_Form> {
     _pinned = c?.isPinned ?? false;
     _mode = c?.displayMode ?? CountdownDisplayMode.largeNumber;
     _remind = c?.remindBeforeMinutes;
+    _bg = BackgroundChoice(
+      themeId: c?.themeId,
+      themeJson: c?.themeJson,
+      animationEnabled: c?.animationEnabled,
+      intensity: c?.animationIntensity,
+    );
   }
 
   @override
@@ -213,6 +224,10 @@ class _FormState extends ConsumerState<_Form> {
       isArchived: old?.isArchived ?? false,
       displayMode: _mode,
       remindBeforeMinutes: _remind,
+      themeId: _bg.themeId,
+      themeJson: _bg.themeJson,
+      animationEnabled: _bg.animationEnabled,
+      animationIntensity: _bg.intensity,
       createdAt: old?.createdAt ?? DateTime.now(),
     );
     try {
@@ -388,6 +403,16 @@ class _FormState extends ConsumerState<_Form> {
           ),
           const SizedBox(height: MomentDims.sm),
           SizedBox(height: 120, child: CountdownPreview(countdown: preview)),
+          BackgroundEffectsEditor(
+            choice: _bg,
+            onChanged: (c) => setState(() => _bg = c),
+            title: _title.text,
+            colors: [
+              for (final c in countdownGradients[_gradient].colors)
+                c.toARGB32(),
+            ],
+            targetAt: combine(_date, _time),
+          ),
           const FieldLabel('Kiểu hiển thị'),
           ChoiceChips<CountdownDisplayMode>(
             options: CountdownDisplayMode.values,

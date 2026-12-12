@@ -96,7 +96,7 @@ void main() {
 
   group('resolveTheme', () {
     const colors = [0xFF112233, 0xFF445566];
-    EventTheme? r({
+    EventTheme r({
       String? id,
       String? json,
       String title = 'Họp',
@@ -108,20 +108,22 @@ void main() {
       fallbackColors: colors,
       defaultId: def,
     );
-    test('auto detects from the title, otherwise plain', () {
-      expect(r(title: 'Sinh nhật mẹ')!.id, 'birthday');
-      expect(r(title: 'Họp'), isNull);
+    test('auto detects from the title, otherwise Liquid Glass', () {
+      expect(r(title: 'Sinh nhật mẹ').id, 'birthday');
+      expect(r(title: 'Họp').id, themeDefault);
+      expect(r(title: 'Họp').light, colors);
     });
-    test('an explicit choice wins; none switches effects off', () {
-      expect(r(id: 'wedding', title: 'Sinh nhật')!.id, 'wedding');
-      expect(r(id: themeNone, title: 'Sinh nhật'), isNull);
+    test('an explicit choice wins, including the Liquid Glass default', () {
+      expect(r(id: 'wedding', title: 'Sinh nhật').id, 'wedding');
+      expect(r(id: themeDefault, title: 'Sinh nhật').id, themeDefault);
     });
     test('global default applies to events without their own choice', () {
-      expect(r(def: 'christmas')!.id, 'christmas');
-      expect(r(id: 'tet', def: 'christmas')!.id, 'tet');
+      expect(r(def: 'christmas').id, 'christmas');
+      expect(r(id: 'tet', def: 'christmas').id, 'tet');
     });
-    test('unknown ids resolve to plain instead of crashing', () {
-      expect(r(id: 'no-such-theme'), isNull);
+    test('unknown or retired ids fall back to Liquid Glass', () {
+      expect(r(id: 'no-such-theme').id, themeDefault);
+      expect(r(id: themeNone, title: 'Sinh nhật').id, themeDefault);
     });
     test('custom theme uses its spec and the given colours', () {
       final spec = const CustomThemeSpec(
@@ -129,7 +131,7 @@ void main() {
         weather: CustomWeather.snow,
         light: CustomLight.bokeh,
       );
-      final t = r(id: themeCustom, json: spec.toJson())!;
+      final t = r(id: themeCustom, json: spec.toJson());
       expect(t.light, colors);
       expect(t.dark.length, colors.length);
       expect(t.objects.single.sprite, 'rocket');
@@ -170,6 +172,7 @@ void main() {
       expect(ids, isNot(contains(themeAuto)));
       expect(ids, isNot(contains(themeNone)));
       expect(ids, isNot(contains(themeCustom)));
+      expect(ids, isNot(contains(themeDefault)));
     });
     test('the eight default themes exist', () {
       expect(builtInThemes.map((t) => t.id).toSet(), {

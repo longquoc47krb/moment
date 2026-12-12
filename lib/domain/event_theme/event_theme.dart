@@ -5,6 +5,9 @@ import '../queries.dart' show foldVietnamese;
 /// How lively the animated backgrounds are (user setting).
 enum MotionLevel { low, medium, high }
 
+MotionLevel? motionLevelFromName(String? name) =>
+    MotionLevel.values.asNameMap()[name];
+
 /// Where a countdown is in its life; drives how rich the effects are.
 enum CountdownPhase { far, near, soon, imminent, today, past }
 
@@ -158,6 +161,8 @@ class ObjectSpec {
 
 /// Procedurally drawn environment layers.
 enum SceneKind {
+  /// Horizon with drifting islands and a gently rippling sea.
+  sea,
   clouds,
   plane,
   flag,
@@ -166,6 +171,9 @@ enum SceneKind {
   bokeh,
   sunGlow,
   treeLights,
+
+  /// The default Liquid Glass look: fluid gradient, refraction, glass discs.
+  liquidGlass,
 }
 
 class EventTheme {
@@ -228,6 +236,9 @@ class EventTheme {
 const themeAuto = 'auto';
 const themeNone = 'none';
 const themeCustom = 'custom';
+
+/// The default Liquid Glass theme, also the fallback for anything missing.
+const themeDefault = 'default';
 
 /// All built-in themes. Adding a theme is adding an entry here — no UI code
 /// changes are needed.
@@ -344,7 +355,12 @@ const builtInThemes = <EventTheme>[
         tilt: 0.04,
       ),
     ],
-    scenes: {SceneKind.sunGlow, SceneKind.clouds, SceneKind.plane},
+    scenes: {
+      SceneKind.sunGlow,
+      SceneKind.sea,
+      SceneKind.clouds,
+      SceneKind.plane,
+    },
   ),
   EventTheme(
     id: 'valentine',
@@ -669,6 +685,21 @@ EventTheme? builtInThemeById(String id) {
   return null;
 }
 
+// ----------------------------------------------------------- liquid glass
+
+/// The default theme: translucent, softly moving glass over the event's own
+/// colours, with no event illustration. Also the fallback whenever a theme is
+/// unknown or its assets cannot be loaded.
+EventTheme liquidGlassTheme(List<int> colors) => EventTheme(
+  id: themeDefault,
+  name: 'Liquid Glass',
+  description: 'Kính mờ, gradient lỏng và ánh sáng phản chiếu nhẹ nhàng.',
+  previewSprite: 'sparkles',
+  light: colors,
+  dark: [for (final c in colors) _darken(c)],
+  scenes: const {SceneKind.liquidGlass},
+);
+
 // ---------------------------------------------------------- custom theme
 
 enum CustomWeather { none, snow, petals, hearts, confetti }
@@ -842,11 +873,12 @@ String? detectThemeId(String title) {
   return null;
 }
 
-/// The theme to draw for a countdown, or null for a plain gradient.
+/// The theme to draw for a countdown. Never null: anything unknown, switched
+/// off or unmatched falls back to Liquid Glass built on [fallbackColors].
 ///
-/// [themeId] is the event's own choice (null = automatic, [themeNone] = off).
-/// [defaultId] is the user's global default ([themeAuto] or a theme id).
-EventTheme? resolveTheme({
+/// [themeId] is the event's own choice (null = automatic, [themeDefault] =
+/// Liquid Glass). [defaultId] is the user's global default ([themeAuto] or an id).
+EventTheme resolveTheme({
   required String? themeId,
   required String? themeJson,
   required String title,
@@ -857,12 +889,12 @@ EventTheme? resolveTheme({
   if (id == null || id == themeAuto) {
     id = defaultId == themeAuto ? detectThemeId(title) : defaultId;
   }
-  if (id == null || id == themeNone) return null;
   if (id == themeCustom) {
     return buildCustomTheme(
       CustomThemeSpec.fromJson(themeJson),
       fallbackColors,
     );
   }
-  return builtInThemeById(id);
+  return (id == null ? null : builtInThemeById(id)) ??
+      liquidGlassTheme(fallbackColors);
 }

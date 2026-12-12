@@ -29,11 +29,15 @@ const _on = WidgetArtSettings(defaultTheme: themeAuto, animated: true);
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('only themed countdowns get an artwork id', () {
+  test('every countdown gets an artwork id (Liquid Glass at least)', () {
     expect(widgetArtId(_c(1, 'Tết'), _on), 'c1');
-    expect(widgetArtId(_c(2, 'Họp tuần'), _on), isNull);
-    expect(widgetArtId(_c(3, 'Tết', themeId: themeNone), _on), isNull);
-    expect(widgetArtId(_c(4, 'Họp', themeId: 'christmas'), _on), 'c4');
+    expect(widgetArtId(_c(2, 'Họp tuần'), _on), 'c2');
+  });
+
+  test('a per-event switch turns the fading frames off', () {
+    final off = _c(1, 'Tết').copyWith(animationEnabled: () => false);
+    expect(widgetArtFrames(_c(1, 'Tết'), _on), 3);
+    expect(widgetArtFrames(off, _on), 1);
   });
 
   test('the snapshot references artwork and the frame count', () {
@@ -48,7 +52,7 @@ void main() {
     final list = (snap(_on)['countdowns']! as List).cast<Map>();
     expect(list[0]['art'], 'c1');
     expect(list[0]['frames'], 3);
-    expect(list[1].containsKey('art'), isFalse);
+    expect(list[1]['art'], 'c2');
     final still =
         (snap(
                   const WidgetArtSettings(

@@ -82,7 +82,7 @@ final powerSaveProvider = NotifierProvider<PowerSaveNotifier, bool>(
 );
 
 /// The theme to draw for [c], or null for the plain gradient.
-EventTheme? themeForCountdown(Countdown c, String defaultId) => resolveTheme(
+EventTheme themeForCountdown(Countdown c, String defaultId) => resolveTheme(
   themeId: c.themeId,
   themeJson: c.themeJson,
   title: c.title,

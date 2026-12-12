@@ -208,3 +208,12 @@ kiểm thử đầy đủ trên máy thật.
 2. Làm §6 mục 1–3 (UI chọn theme + cài đặt) — phần lớn logic đã có.
 3. Cập nhật golden, **xem ảnh**, rồi build APK và cài lên máy để kiểm chứng.
 4. Cập nhật file này sau mỗi mốc.
+
+## Update: Liquid Glass default, per-event effects, widgets 2x2 / 4x2, Travel scene
+
+- Default theme is Liquid Glass (`SceneKind.liquidGlass`); `resolveTheme` never returns null. Per-event overrides `animationEnabled` / `animationIntensity` (Drift schema v3).
+- "Background & Effects" editor: `lib/features/countdown/background_effects.dart`; global section "Hiệu ứng nền" in Settings.
+- Countdown widgets now have separate layouts: `w_countdown_small.xml` (2x2: big centred number, NGÀY CÒN LẠI, "title · dd/MM/yyyy"; HÔM NAY / ĐÃ DIỄN RA states) and `w_countdown_wide.xml` (4x2: number | title + weekday date | artwork area). Taps on 4x2: number zone -> `moment://countdowns/all`, info zone -> `moment://countdown/<id>/edit`, rest -> detail. Auto-sized text via `autoSizeTextType`. Scrim drawables `w_glass_scrim*.xml` keep text readable over artwork.
+- Travel theme: new `SceneKind.sea` (horizon, drifting islands, ripples) and a vector side-profile airliner (`_drawAirliner`) flying left->right, wrapping off-screen with contrail.
+- Not verified on device: widget artwork/ViewFlipper, new 2x2/4x2 layouts on the home screen, battery/perf (phone was locked at the last attempt). Not done: Phase 5, custom theme editor, themed art for non-countdown widgets, a "description" line on 4x2 (no such field in the data model), widget blur (RemoteViews cannot blur).
+- Tests: 151 passing; regenerate goldens with `flutter test --update-goldens test/screenshots_test.dart`.

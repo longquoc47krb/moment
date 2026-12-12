@@ -51,6 +51,8 @@ class Countdowns extends Table {
   IntColumn get remindBeforeMinutes => integer().nullable()();
   TextColumn get themeId => text().nullable()();
   TextColumn get themeJson => text().nullable()();
+  BoolColumn get animationEnabled => boolean().nullable()();
+  TextColumn get animationIntensity => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 }
 
@@ -135,7 +137,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'moment'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Default categories (user data, editable later), seeded on first run.
   static const defaultCategories = [
@@ -166,6 +168,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.addColumn(countdowns, countdowns.themeId);
         await m.addColumn(countdowns, countdowns.themeJson);
+      }
+      if (from < 3) {
+        await m.addColumn(countdowns, countdowns.animationEnabled);
+        await m.addColumn(countdowns, countdowns.animationIntensity);
       }
     },
     beforeOpen: (details) async {

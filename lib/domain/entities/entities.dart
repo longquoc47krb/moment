@@ -57,6 +57,8 @@ class Countdown {
     this.remindBeforeMinutes,
     this.themeId,
     this.themeJson,
+    this.animationEnabled,
+    this.animationIntensity,
     required this.createdAt,
   });
 
@@ -86,6 +88,12 @@ class Countdown {
 
   /// Settings of the `custom` theme (JSON), see `CustomThemeSpec`.
   final String? themeJson;
+
+  /// Per-event animation switch; null follows the app-wide setting.
+  final bool? animationEnabled;
+
+  /// Per-event motion level (`low` / `medium` / `high`); null follows the app.
+  final String? animationIntensity;
   final DateTime createdAt;
 
   bool get isNew => id == 0;
@@ -114,6 +122,8 @@ class Countdown {
     int? Function()? remindBeforeMinutes,
     String? Function()? themeId,
     String? Function()? themeJson,
+    bool? Function()? animationEnabled,
+    String? Function()? animationIntensity,
     DateTime? createdAt,
   }) => Countdown(
     id: id ?? this.id,
@@ -138,6 +148,12 @@ class Countdown {
         : this.remindBeforeMinutes,
     themeId: themeId != null ? themeId() : this.themeId,
     themeJson: themeJson != null ? themeJson() : this.themeJson,
+    animationEnabled: animationEnabled != null
+        ? animationEnabled()
+        : this.animationEnabled,
+    animationIntensity: animationIntensity != null
+        ? animationIntensity()
+        : this.animationIntensity,
     createdAt: createdAt ?? this.createdAt,
   );
 }

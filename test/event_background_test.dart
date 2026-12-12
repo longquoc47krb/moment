@@ -26,7 +26,10 @@ Widget _grid(MotionProfile profile, CountdownPhase phase, {bool dark = false}) {
     home: Scaffold(
       body: Wrap(
         children: [
-          for (final t in builtInThemes)
+          for (final t in [
+            liquidGlassTheme(const [0xFF7C9BF7, 0xFF5577EE, 0xFFA99AF4]),
+            ...builtInThemes,
+          ])
             SizedBox(
               width: 360,
               height: 170,
@@ -79,7 +82,7 @@ void main() {
     testWidgets('all themes paint in phase ${phase.name}, light and dark', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1440, 1400);
+      tester.view.physicalSize = const Size(1440, 1750);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       for (final dark in [false, true]) {
@@ -91,7 +94,7 @@ void main() {
   }
 
   testWidgets('theme gallery golden (still, soon)', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1400);
+    tester.view.physicalSize = const Size(1440, 1750);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_grid(MotionProfile.still, CountdownPhase.soon));
@@ -103,7 +106,7 @@ void main() {
   });
 
   testWidgets('theme gallery golden (still, today, dark)', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1400);
+    tester.view.physicalSize = const Size(1440, 1750);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -123,7 +126,7 @@ void main() {
     expect(clock.listeners, 0);
     const live = MotionProfile(animate: true, density: 1, fps: 30);
     await tester.pumpWidget(_grid(live, CountdownPhase.soon));
-    expect(clock.listeners, builtInThemes.length);
+    expect(clock.listeners, builtInThemes.length + 1);
     expect(clock.running, isTrue);
     final t0 = clock.seconds;
     await tester.pump(const Duration(milliseconds: 500));
