@@ -52,10 +52,10 @@ internal fun specsFor(layout: Int): Map<Int, TextSpec> = when (layout) {
         R.id.holiday to TextSpec(15.0f, R.color.w_danger, false, false, 2, false, 0f, null, 200),
     )
     R.layout.w_lunar_small -> mapOf(
-        R.id.weekday to TextSpec(14.0f, R.color.w_text2, false, false, 3, false, 0f, null, 130),
-        R.id.solar to TextSpec(64.0f, R.color.w_primary, true, true, 3, false, 0f, null, 130),
-        R.id.lunar to TextSpec(17.0f, R.color.w_text, true, false, 3, false, 0f, null, 130),
-        R.id.year to TextSpec(13.0f, R.color.w_text2, false, false, 3, false, 0f, null, 130),
+        R.id.weekday to TextSpec(12.0f, R.color.w_text2, false, false, 3, false, 0f, null, 130),
+        R.id.solar to TextSpec(120.0f, R.color.w_primary, true, true, 3, false, 0f, null, 130),
+        R.id.lunar to TextSpec(12.0f, R.color.w_text, true, false, 3, false, 0f, null, 130),
+        R.id.year to TextSpec(10.0f, R.color.w_text2, false, false, 3, false, 0f, null, 130),
     )
     R.layout.w_quick_add -> mapOf(
         R.id.w_quick_add_t1 to TextSpec(13.0f, R.color.w_text, false, false, 3, false, 0f, "Việc", 60),
