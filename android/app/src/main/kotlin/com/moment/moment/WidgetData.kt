@@ -160,7 +160,21 @@ object WidgetConfig {
         }.apply()
     }
 
+    /** Events pinned to one widget, in order. Empty = automatic (nearest event). */
+    fun countdownsFor(c: Context, widgetId: Int): List<Int> {
+        val multi = prefs(c).getString("cds_$widgetId", null)
+        if (!multi.isNullOrBlank()) return multi.split(',').mapNotNull { it.toIntOrNull() }
+        return listOfNotNull(countdownFor(c, widgetId))
+    }
+
+    fun setCountdowns(c: Context, widgetId: Int, ids: List<Int>) {
+        prefs(c).edit().apply {
+            remove("cd_$widgetId")
+            if (ids.isEmpty()) remove("cds_$widgetId") else putString("cds_$widgetId", ids.joinToString(","))
+        }.apply()
+    }
+
     fun clear(c: Context, ids: IntArray) {
-        prefs(c).edit().apply { ids.forEach { remove("cd_$it") } }.apply()
+        prefs(c).edit().apply { ids.forEach { remove("cd_$it"); remove("cds_$it") } }.apply()
     }
 }

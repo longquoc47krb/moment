@@ -50,13 +50,24 @@ private fun addTaskRows(ctx: Context, parent: RemoteViews, listId: Int, tasks: L
 // ---------------------------------------------------------------- countdown
 
 abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
+    private val pageLayout get() = if (wide) R.layout.w_countdown_wide else R.layout.w_countdown_small
+
     override fun build(ctx: Context, widgetId: Int, snap: Snapshot?): RemoteViews {
-        val v = RemoteViews(ctx.packageName, if (wide) R.layout.w_countdown_wide else R.layout.w_countdown_small)
-        val list = snap?.upcomingCountdowns().orEmpty()
-        val chosen = WidgetConfig.countdownFor(ctx, widgetId)
-        val item = snap?.countdowns?.firstOrNull { it.id == chosen } ?: list.firstOrNull()
+        val all = snap?.countdowns.orEmpty()
+        val pinned = WidgetConfig.countdownsFor(ctx, widgetId).mapNotNull { id -> all.firstOrNull { it.id == id } }
+            .take(MAX_PAGES)
+        val items = pinned.ifEmpty { listOfNotNull(snap?.upcomingCountdowns()?.firstOrNull()) }
+        if (items.size < 2) return page(ctx, items.firstOrNull(), snap == null, maxFrames = 3)
+        // Several pinned events: one widget rotates through them (launcher-driven, app stays asleep).
+        val v = RemoteViews(ctx.packageName, R.layout.w_countdown_multi)
+        items.forEach { v.addView(R.id.pages, page(ctx, it, false, maxFrames = 1)) }
+        return v
+    }
+
+    private fun page(ctx: Context, item: CountdownItem?, noData: Boolean, maxFrames: Int): RemoteViews {
+        val v = RemoteViews(ctx.packageName, pageLayout)
         if (item == null) {
-            if (wide) v.setTextViewText(R.id.title, if (snap == null) "Mở Moment để bắt đầu" else "Chưa có đếm ngược")
+            if (wide) v.setTextViewText(R.id.title, if (noData) "Mở Moment để bắt đầu" else "Chưa có đếm ngược")
             v.setTextViewText(R.id.number, "+")
             v.setTextViewText(R.id.unit, if (wide) "" else "CHƯA CÓ ĐẾM NGƯỢC")
             v.setTextViewText(R.id.date, "Chạm để tạo")
@@ -73,7 +84,7 @@ abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
         } else {
             v.setTextViewText(R.id.date, "${item.title} · ${fmtDate(item.targetMs)}")
         }
-        applyArt(ctx, v, item)
+        applyArt(ctx, v, item, maxFrames)
         v.openOnTap(ctx, R.id.root, "moment://countdown/${item.id}")
         if (wide) {
             v.openOnTap(ctx, R.id.zone_number, "moment://countdowns/all")
@@ -83,12 +94,12 @@ abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
     }
 
     /** Shows the pre-rendered event theme; falls back to the gradient if the files are missing. */
-    private fun applyArt(ctx: Context, v: RemoteViews, item: CountdownItem) {
+    private fun applyArt(ctx: Context, v: RemoteViews, item: CountdownItem, maxFrames: Int) {
         val art = item.art ?: return
         val night = (ctx.resources.configuration.uiMode and
             android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val frames = (0 until item.frames.coerceIn(1, 3)).mapNotNull { f ->
+        val frames = (0 until item.frames.coerceIn(1, maxFrames)).mapNotNull { f ->
             val file = java.io.File(
                 ctx.filesDir,
                 "widget_art/${art}_${if (wide) "w" else "s"}_${if (night) "d" else "l"}_$f.png",
@@ -107,6 +118,8 @@ abstract class CountdownWidget(private val wide: Boolean) : MomentWidget() {
         }
     }
 }
+
+private const val MAX_PAGES = 5
 
 class CountdownSmallWidget : CountdownWidget(false)
 class CountdownWideWidget : CountdownWidget(true)

@@ -223,3 +223,9 @@ kiểm thử đầy đủ trên máy thật.
 - `GlassCard` (lib/core/widgets/glass.dart) now renders from these specs: gradient fill, 1px gradient rim, specular highlight, two-layer shadow; new params `material`, `tint`. Existing call sites unchanged. Goldens regenerated.
 - Verified on device (OPPO PKB110): real 2x2 countdown widget with Travel art, 3-frame fade, "Hôm nay" gallery preview, picker preview in ColorOS. A plain `<View>` in a widget layout makes the whole widget fail ("An error occurred when loading widget"): RemoteViews only inflates whitelisted classes; use ImageView.
 - Not done: dedicated Typography/Gradient token files, light-sweep/morphing animations on cards, Glance migration (RemoteViews kept), 4x2 widget not yet placed on the home screen for a device check.
+
+## Update: one countdown widget can pin several events
+- `WidgetConfig.countdownsFor/setCountdowns` (pref `cds_<id>`, comma separated; legacy `cd_<id>` still read). `CountdownConfigureActivity` is now a multi-select list (max 5; none = nearest event). Reconfigure by long-pressing the widget (`widgetFeatures=reconfigurable`); ColorOS skips the picker when first adding (`configuration_optional`).
+- 2+ pinned events: `w_countdown_multi.xml` holds a ViewFlipper (6 s) and `CountdownWidget.page()` adds one full countdown layout per event (artwork limited to 1 still frame per page to keep the RemoteViews bitmap budget small). 1 event: unchanged (3-frame art).
+- `widgetArtMax` raised 6 -> 12 so more events get artwork.
+- Device check: the picker lists the 4 real events and multi-select works. NOT verified: the rotating widget itself on the home screen (could not locate it without paging through the user's launcher).

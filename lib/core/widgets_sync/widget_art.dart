@@ -26,7 +26,7 @@ int widgetArtFrames(Countdown c, WidgetArtSettings s) =>
     s.animated && (c.animationEnabled ?? true) ? 3 : 1;
 
 /// Max countdowns that get artwork (the snapshot carries more).
-const widgetArtMax = 6;
+const widgetArtMax = 12;
 
 /// Name shared with the Kotlin side: files are `<id>_<size>_<mode>_<frame>.png`
 /// with size s|w and mode l|d, in `files/widget_art/`.
