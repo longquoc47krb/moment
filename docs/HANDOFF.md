@@ -217,3 +217,9 @@ kiểm thử đầy đủ trên máy thật.
 - Travel theme: new `SceneKind.sea` (horizon, drifting islands, ripples) and a vector side-profile airliner (`_drawAirliner`) flying left->right, wrapping off-screen with contrail.
 - Not verified on device: widget artwork/ViewFlipper, new 2x2/4x2 layouts on the home screen, battery/perf (phone was locked at the last attempt). Not done: Phase 5, custom theme editor, themed art for non-countdown widgets, a "description" line on 4x2 (no such field in the data model), widget blur (RemoteViews cannot blur).
 - Tests: 151 passing; regenerate goldens with `flutter test --update-goldens test/screenshots_test.dart`.
+
+## Update: Liquid Glass material library
+- `lib/core/glass/glass_materials.dart`: `GlassMaterial` (base, elevated, frosted, clear, tint) + `GlassSpecs.of(material, dark:)` with per-mode fill gradient opacity, blur, rim brightness, highlight and shadow; `GlassSpecs.body` gives frost-white/ice-blue (light) and deep-navy/charcoal (dark), optionally dyed by an accent.
+- `GlassCard` (lib/core/widgets/glass.dart) now renders from these specs: gradient fill, 1px gradient rim, specular highlight, two-layer shadow; new params `material`, `tint`. Existing call sites unchanged. Goldens regenerated.
+- Verified on device (OPPO PKB110): real 2x2 countdown widget with Travel art, 3-frame fade, "Hôm nay" gallery preview, picker preview in ColorOS. A plain `<View>` in a widget layout makes the whole widget fail ("An error occurred when loading widget"): RemoteViews only inflates whitelisted classes; use ImageView.
+- Not done: dedicated Typography/Gradient token files, light-sweep/morphing animations on cards, Glance migration (RemoteViews kept), 4x2 widget not yet placed on the home screen for a device check.

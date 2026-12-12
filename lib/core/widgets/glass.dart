@@ -2,10 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../glass/glass_materials.dart';
 import '../theme/moment_tokens.dart';
 
-/// Frosted card. [blur] should be used sparingly (nav bar, sheets, floating
-/// cards) because BackdropFilter is costly inside long lists.
+/// Liquid Glass card. The look comes from [GlassMaterial]: a vertical fill
+/// gradient, a rim that is bright at the top and faint at the bottom, a soft
+/// specular highlight and a two-layer shadow. [blur] adds a real backdrop
+/// blur and should be used sparingly (nav bar, sheets, floating cards)
+/// because BackdropFilter is costly inside long lists.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -15,6 +19,8 @@ class GlassCard extends StatelessWidget {
     this.blur = false,
     this.onTap,
     this.color,
+    this.material = GlassMaterial.base,
+    this.tint,
   });
 
   final Widget child;
@@ -22,12 +28,21 @@ class GlassCard extends StatelessWidget {
   final double radius;
   final bool blur;
   final VoidCallback? onTap;
+
+  /// Overrides the glass body colour entirely (legacy; prefer [tint]).
   final Color? color;
+  final GlassMaterial material;
+
+  /// Accent the glass is dyed with (see [GlassMaterial.tint]).
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final spec = GlassSpecs.of(material, dark: dark);
+    final (top, bottom) = GlassSpecs.body(dark: dark, tint: tint);
     final borderRadius = BorderRadius.circular(radius);
+    final inner = BorderRadius.circular((radius - 1).clamp(0, radius));
 
     Widget content = Padding(padding: padding, child: child);
     if (onTap != null) {
@@ -41,27 +56,82 @@ class GlassCard extends StatelessWidget {
       );
     }
 
+    final fill = color != null
+        ? BoxDecoration(color: color, borderRadius: inner)
+        : BoxDecoration(
+            borderRadius: inner,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                top.withValues(alpha: spec.fillTop),
+                bottom.withValues(alpha: spec.fillBottom),
+              ],
+            ),
+          );
+
+    // Rim: a 1px gradient frame around the glass (refraction at the edge).
     Widget card = DecoratedBox(
       decoration: BoxDecoration(
-        color: color ?? p.glass,
         borderRadius: borderRadius,
-        border: Border.all(color: p.border),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: spec.borderTop),
+            Colors.white.withValues(alpha: spec.borderBottom),
+          ],
+        ),
         boxShadow: [
           BoxShadow(
-            color: p.shadow,
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: spec.shadowAlpha),
+            blurRadius: spec.shadowBlur,
+            offset: Offset(0, spec.shadowDy),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: spec.shadowAlpha * 0.4),
+            blurRadius: spec.shadowBlur * 0.3,
+            offset: Offset(0, spec.shadowDy * 0.25),
           ),
         ],
       ),
-      child: content,
+      child: Padding(
+        padding: const EdgeInsets.all(1),
+        child: DecoratedBox(
+          decoration: fill,
+          child: Stack(
+            children: [
+              // Specular highlight: light falling on the upper third.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: inner,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: spec.highlight),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                        stops: const [0, 0.38],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              content,
+            ],
+          ),
+        ),
+      ),
     );
 
     if (blur) {
       card = ClipRRect(
         borderRadius: borderRadius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ImageFilter.blur(sigmaX: spec.blur, sigmaY: spec.blur),
           child: card,
         ),
       );
