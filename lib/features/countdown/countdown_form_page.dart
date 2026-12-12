@@ -16,6 +16,7 @@ import '../../core/widgets/forms.dart';
 import '../../core/widgets/lunar_picker.dart';
 import '../../core/widgets/states.dart';
 import '../../data/providers.dart';
+import '../../domain/event_theme/event_theme.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/lunar/lunar_calendar.dart';
 
@@ -372,35 +373,38 @@ class _FormState extends ConsumerState<_Form> {
                 ),
             ],
           ),
-          const FieldLabel('Nền'),
-          Wrap(
-            spacing: MomentDims.sm,
-            runSpacing: MomentDims.sm,
-            children: [
-              for (var i = 0; i < countdownGradients.length; i++)
-                _Swatch(
-                  selected: _imagePath == null && i == _gradient,
-                  semantic: 'Màu nền ${i + 1}',
-                  onTap: () => setState(() {
-                    _gradient = i;
-                    _imagePath = null;
-                  }),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: countdownGradients[i],
-                      shape: BoxShape.circle,
+          // Liquid Glass is see-through: it has no base colour to choose.
+          if (_bg.themeId != themeDefault) ...[
+            const FieldLabel('Nền'),
+            Wrap(
+              spacing: MomentDims.sm,
+              runSpacing: MomentDims.sm,
+              children: [
+                for (var i = 0; i < countdownGradients.length; i++)
+                  _Swatch(
+                    selected: _imagePath == null && i == _gradient,
+                    semantic: 'Màu nền ${i + 1}',
+                    onTap: () => setState(() {
+                      _gradient = i;
+                      _imagePath = null;
+                    }),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: countdownGradients[i],
+                        shape: BoxShape.circle,
+                      ),
+                      child: const SizedBox.expand(),
                     ),
-                    child: const SizedBox.expand(),
                   ),
+                _Swatch(
+                  selected: _imagePath != null,
+                  semantic: 'Chọn ảnh nền',
+                  onTap: _pickImage,
+                  child: const Icon(Icons.add_photo_alternate_outlined),
                 ),
-              _Swatch(
-                selected: _imagePath != null,
-                semantic: 'Chọn ảnh nền',
-                onTap: _pickImage,
-                child: const Icon(Icons.add_photo_alternate_outlined),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           const SizedBox(height: MomentDims.sm),
           SizedBox(height: 120, child: CountdownPreview(countdown: preview)),
           BackgroundEffectsEditor(

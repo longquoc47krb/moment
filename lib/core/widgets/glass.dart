@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../domain/event_theme/event_theme.dart';
+import '../event_theme/event_background.dart';
 import '../glass/glass_materials.dart';
 import '../glass/liquid_glass_layer.dart';
 import '../theme/moment_tokens.dart';
@@ -276,10 +278,13 @@ class GlassBottomSheet extends StatelessWidget {
   }
 }
 
-/// App-wide background: soft tinted gradient.
+/// App-wide background: soft tinted gradient. With [liquid] the Liquid Glass
+/// scene (fluid colour, light band, glass discs) is drawn behind [child]; it
+/// is a still frame, so it costs no battery.
 class MomentBackground extends StatelessWidget {
-  const MomentBackground({super.key, required this.child});
+  const MomentBackground({super.key, required this.child, this.liquid = false});
   final Widget child;
+  final bool liquid;
 
   @override
   Widget build(BuildContext context) {
@@ -293,7 +298,26 @@ class MomentBackground extends StatelessWidget {
           stops: const [0, 0.45, 1],
         ),
       ),
-      child: child,
+      child: liquid
+          ? Stack(
+              fit: StackFit.expand,
+              children: [
+                Positioned.fill(
+                  child: EventBackground(
+                    theme: liquidGlassTheme([
+                      MomentColors.primary.toARGB32(),
+                      const Color(0xFF7FD6C2).toARGB32(),
+                      const Color(0xFFB69CF5).toARGB32(),
+                    ]),
+                    phase: CountdownPhase.far,
+                    profile: MotionProfile.still,
+                    scrim: BackgroundScrim.none,
+                  ),
+                ),
+                child,
+              ],
+            )
+          : child,
     );
   }
 }
