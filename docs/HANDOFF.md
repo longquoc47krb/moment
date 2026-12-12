@@ -229,3 +229,9 @@ kiểm thử đầy đủ trên máy thật.
 - 2+ pinned events: `w_countdown_multi.xml` holds a ViewFlipper (6 s) and `CountdownWidget.page()` adds one full countdown layout per event (artwork limited to 1 still frame per page to keep the RemoteViews bitmap budget small). 1 event: unchanged (3-frame art).
 - `widgetArtMax` raised 6 -> 12 so more events get artwork.
 - Device check: the picker lists the 4 real events and multi-select works. NOT verified: the rotating widget itself on the home screen (could not locate it without paging through the user's launcher).
+
+## Update: real Liquid Glass (port of Vitro)
+- `shaders/liquid_glass.frag` (GLSL port of github.com/itshedimisawi/vitro, Apache-2.0; see docs/THIRD_PARTY.md) + `lib/core/glass/liquid_glass_layer.dart` (`LiquidGlassProgram`, `LiquidGlassStyle.regular/clear`, `LiquidGlassLayer`). Loaded in `main()`.
+- `GlassCard(blur: true)` (bottom nav) uses it when `ImageFilter.isShaderFilterSupported` (Impeller); otherwise a plain blur. Tests run on the fallback, so goldens do not show the shader.
+- Not ported: shape blending, shadow pass, tone sampling (light/dark follows the theme), touch response, scroll edge effect.
+- Device check: dark glass material and directional rim visible on the nav bar. Refraction of coloured content under the bar NOT observed yet (no coloured content scrolls under the bar on current screens).

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'core/glass/liquid_glass_layer.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,8 @@ import 'data/providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fire and forget: glass falls back to a plain blur until the shader is ready.
+  unawaited(LiquidGlassProgram.load());
   await initializeDateFormatting('vi');
   final prefs = await SharedPreferences.getInstance();
   try {

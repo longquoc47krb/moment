@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../glass/glass_materials.dart';
+import '../glass/liquid_glass_layer.dart';
 import '../theme/moment_tokens.dart';
 
 /// Liquid Glass card. The look comes from [GlassMaterial]: a vertical fill
@@ -56,7 +57,12 @@ class GlassCard extends StatelessWidget {
       );
     }
 
-    final fill = color != null
+    // Real refraction (Vitro shader) replaces the plain blur where supported.
+    final liquid = blur && LiquidGlassProgram.supported;
+
+    final fill = liquid
+        ? BoxDecoration(borderRadius: inner)
+        : color != null
         ? BoxDecoration(color: color, borderRadius: inner)
         : BoxDecoration(
             borderRadius: inner,
@@ -101,25 +107,31 @@ class GlassCard extends StatelessWidget {
           decoration: fill,
           child: Stack(
             children: [
+              if (liquid)
+                LiquidGlassLayer(
+                  radius: inner.topLeft.x,
+                  style: _liquidStyle(spec),
+                ),
               // Specular highlight: light falling on the upper third.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: inner,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: spec.highlight),
-                          Colors.white.withValues(alpha: 0),
-                        ],
-                        stops: const [0, 0.38],
+              if (!liquid)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: inner,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: spec.highlight),
+                            Colors.white.withValues(alpha: 0),
+                          ],
+                          stops: const [0, 0.38],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               content,
             ],
           ),
@@ -127,7 +139,7 @@ class GlassCard extends StatelessWidget {
       ),
     );
 
-    if (blur) {
+    if (blur && !liquid) {
       card = ClipRRect(
         borderRadius: borderRadius,
         child: BackdropFilter(
@@ -139,6 +151,8 @@ class GlassCard extends StatelessWidget {
     return card;
   }
 }
+
+LiquidGlassStyle _liquidStyle(GlassSpec spec) => LiquidGlassStyle.regular;
 
 /// Card with the brand gradient (hero surfaces). Text on it is white.
 class GradientCard extends StatelessWidget {
